@@ -74,7 +74,7 @@ func AdminCreateCategory(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-// AdminUpdateCategory updates name/slug/sort_order (items follow by name).
+// AdminUpdateCategory updates name/slug/sort_order (items follow by name) inside a transaction.
 func AdminUpdateCategory(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := chi.URLParam(r, "id")
@@ -82,20 +82,46 @@ func AdminUpdateCategory(pool *pgxpool.Pool) http.HandlerFunc {
 		if !decodeJSON(w, r, &b) {
 			return
 		}
+		ctx := r.Context()
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "transaction failed")
+			return
+		}
+		defer tx.Rollback(ctx)
 		var prev string
-		if err := pool.QueryRow(r.Context(), `SELECT name FROM categories WHERE id=$1`, id).Scan(&prev); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT name FROM categories WHERE id=$1 FOR UPDATE`, id).Scan(&prev); err != nil {
 			fail(w, http.StatusNotFound, "category not found")
 			return
 		}
 		allowed := map[string]string{"name": "name", "slug": "slug", "sort_order": "sort_order"}
-		if err := genericUpdateNoTS(w, r, pool, "categories", id, b, allowed); err != nil {
+		set := []string{}
+		args := []any{}
+		for k, col := range allowed {
+			if v, present := b[k]; present {
+				args = append(args, v)
+				set = append(set, col+`=$`+itoa(len(args)))
+			}
+		}
+		if len(set) == 0 {
+			fail(w, http.StatusBadRequest, "no fields to update")
 			return
 		}
-		if name, ok := b["name"].(string); ok && strings.TrimSpace(name) != "" && name != prev {
-			if _, err := pool.Exec(r.Context(), `UPDATE portfolio_items SET category=$1 WHERE category=$2`, strings.TrimSpace(name), prev); err != nil {
+		args = append(args, id)
+		q := `UPDATE categories SET ` + strings.Join(set, ", ") + ` WHERE id=$` + itoa(len(args))
+		if _, err := tx.Exec(ctx, q, args...); err != nil {
+			fail(w, http.StatusInternalServerError, "update failed")
+			return
+		}
+		if name, ok := b["name"].(string); ok && strings.TrimSpace(name) != "" && strings.TrimSpace(name) != prev {
+			if _, err := tx.Exec(ctx, `UPDATE portfolio_items SET category=$1 WHERE category=$2`, strings.TrimSpace(name), prev); err != nil {
 				fail(w, http.StatusInternalServerError, "failed to move items")
 				return
 			}
+		}
+		if err := tx.Commit(ctx); err != nil {
+			fail(w, http.StatusInternalServerError, "commit failed")
+			return
 		}
 		ok(w, map[string]any{"id": id})
 	}
@@ -106,18 +132,34 @@ func AdminUpdateCategory(pool *pgxpool.Pool) http.HandlerFunc {
 func AdminDeleteCategory(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := chi.URLParam(r, "id")
+		ctx := r.Context()
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "transaction failed")
+			return
+		}
+		defer tx.Rollback(ctx)
 		var name string
-		if err := pool.QueryRow(r.Context(), `SELECT name FROM categories WHERE id=$1`, id).Scan(&name); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT name FROM categories WHERE id=$1 FOR UPDATE`, id).Scan(&name); err != nil {
 			fail(w, http.StatusNotFound, "category not found")
 			return
 		}
 		var n int
-		if err := pool.QueryRow(r.Context(), `SELECT COUNT(*) FROM portfolio_items WHERE category=$1`, name).Scan(&n); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM portfolio_items WHERE category=$1`, name).Scan(&n); err != nil {
 			fail(w, http.StatusInternalServerError, "query failed")
 			return
 		}
 		if target := strings.TrimSpace(r.URL.Query().Get("reassign")); target != "" {
-			if _, err := pool.Exec(r.Context(), `UPDATE portfolio_items SET category=$1 WHERE category=$2`, target, name); err != nil {
+			if target == name {
+				fail(w, http.StatusBadRequest, "reassign target must be a different category")
+				return
+			}
+			var targetExists bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM categories WHERE name=$1)`, target).Scan(&targetExists); err != nil || !targetExists {
+				fail(w, http.StatusBadRequest, "reassign target category does not exist")
+				return
+			}
+			if _, err := tx.Exec(ctx, `UPDATE portfolio_items SET category=$1 WHERE category=$2`, target, name); err != nil {
 				fail(w, http.StatusInternalServerError, "failed to move items")
 				return
 			}
@@ -125,7 +167,15 @@ func AdminDeleteCategory(pool *pgxpool.Pool) http.HandlerFunc {
 			fail(w, http.StatusBadRequest, "category has items; move them first (?reassign=Name)")
 			return
 		}
-		genericDelete(w, r, pool, "categories", id)
+		if _, err := tx.Exec(ctx, `DELETE FROM categories WHERE id=$1`, id); err != nil {
+			fail(w, http.StatusInternalServerError, "delete failed")
+			return
+		}
+		if err := tx.Commit(ctx); err != nil {
+			fail(w, http.StatusInternalServerError, "commit failed")
+			return
+		}
+		ok(w, map[string]any{"id": id, "deleted": true})
 	}
 }
 

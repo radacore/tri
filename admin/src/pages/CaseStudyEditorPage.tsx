@@ -7,6 +7,7 @@ import GalleryEditor from "../components/GalleryEditor";
 import ImageUploader from "../components/ImageUploader";
 import RichEditor from "../components/RichEditor";
 import { toast } from "../components/Layout";
+import { sanitizeHtml } from "../lib/sanitize";
 
 const LANDING = (import.meta as any).env?.VITE_LANDING_URL ?? "http://127.0.0.1:4321";
 
@@ -340,7 +341,7 @@ export default function CaseStudyEditorPage() {
           </dl>
           <div className="mt-4 rounded-[20px] bg-white p-5 ring-1 ring-slate-900/10">
             <div className="text-sm leading-relaxed text-slate-700 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-brand [&_a]:underline [&_p]:my-2"
-              dangerouslySetInnerHTML={{ __html: html || '<p class="text-ink-muted">Nothing to preview yet.</p>' }} />
+              dangerouslySetInnerHTML={{ __html: html ? sanitizeHtml(html) : '<p class="text-ink-muted">Nothing to preview yet.</p>' }} />
           </div>
         </div>
       </div>

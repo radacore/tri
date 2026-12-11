@@ -117,7 +117,7 @@ func GetPortfolio(pool *pgxpool.Pool) http.HandlerFunc {
 		var feat, pub bool
 		var sort int
 		var ca, ua tsString
-		err := pool.QueryRow(r.Context(), `SELECT id, title, category, image_url, description, featured, published, sort_order, created_at, updated_at FROM portfolio_items WHERE id=$1`, id).Scan(&pid, &title, &cat, &image, &desc, &feat, &pub, &sort, &ca, &ua)
+		err := pool.QueryRow(r.Context(), `SELECT id, title, category, image_url, description, featured, published, sort_order, created_at, updated_at FROM portfolio_items WHERE id=$1 AND published = TRUE`, id).Scan(&pid, &title, &cat, &image, &desc, &feat, &pub, &sort, &ca, &ua)
 		if err != nil {
 			fail(w, http.StatusNotFound, "portfolio item not found")
 			return

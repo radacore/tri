@@ -13,20 +13,20 @@ const initial = FALLBACK_PLANS[q] ?? FALLBACK_PLANS['professional'];
 const apiBase = import.meta.env.PUBLIC_API_URL ?? '/api/v1';
 const waNumberFallback = import.meta.env.PUBLIC_WA_NUMBER ?? '6281241525485';
 const orderEmailFallback = import.meta.env.PUBLIC_ORDER_EMAIL ?? 'hello@brandingpulse.co';
-const VIBES = ['minimalis', 'berani', 'elegan', 'playful', 'klasik', 'futuristis', 'mewah', 'organik'];
+const VIBES = ['Minimalist', 'Bold', 'Elegant', 'Playful', 'Classic', 'Futuristic', 'Luxury', 'Organic'];
 const COLORS = [
-  { k: 'biru', hex: '#2563EB' },
-  { k: 'hitam', hex: '#111111' },
-  { k: 'emas', hex: '#C9A227' },
-  { k: 'hijau', hex: '#16A34A' },
-  { k: 'merah', hex: '#DC2626' },
-  { k: 'ungu', hex: '#7C3AED' },
-  { k: 'monokrom', hex: '#6B7280' },
+  { k: 'Blue', hex: '#2563EB' },
+  { k: 'Black', hex: '#111111' },
+  { k: 'Gold', hex: '#C9A227' },
+  { k: 'Green', hex: '#16A34A' },
+  { k: 'Red', hex: '#DC2626' },
+  { k: 'Purple', hex: '#7C3AED' },
+  { k: 'Monochrome', hex: '#6B7280' },
 ];
 ---
-<BaseLayout title="Order — BrandingPulse">
+<BaseLayout title="Order — BrandingPulse" description="Start your custom logo & brand identity brief in 2 minutes. Ready in 48 hours, from $49.">
   <Navbar />
-  <main class="mx-auto max-w-3xl px-5 pt-32 pb-20">
+  <main id="main-content" class="mx-auto max-w-3xl px-5 pt-32 pb-20">
     <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary text-center" data-site="pages.order_kicker">Order</p>
     <h1 class="mt-2 text-center text-4xl font-extrabold tracking-tight" data-site="pages.order_title">Start your logo</h1>
     <p class="mt-3 text-center text-sm text-slate-500" data-site="pages.order_sub">Fill a short brief, then send it straight via WhatsApp or email — no upfront payment.</p>
@@ -73,6 +73,7 @@ const COLORS = [
           </fieldset>
           <label class="text-sm font-bold"><span data-site="pages.order_f_notes">References / things to avoid</span><textarea id="f-notes" rows="3" data-site-ph="pages.order_ph_notes" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal" placeholder="Links you love, styles to avoid…"></textarea></label>
         </div>
+        <p id="os-form-error" role="alert" class="mt-4 hidden rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-200"></p>
         <button id="to-2" type="button" data-site="pages.order_review" class="btn-active mt-6 w-full rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-white hover:bg-primary-hover">Review my brief →</button>
       </div>
       <!-- STEP 2 -->
@@ -89,9 +90,9 @@ const COLORS = [
         <h2 class="text-xl font-extrabold" data-site="pages.order_send_title">Send your order</h2>
         <p id="os-total" class="tabular mt-2 text-4xl font-extrabold"></p>
         <p class="mt-1 text-sm text-slate-500" data-site="pages.order_send_sub">Pick how to send — your brief arrives neatly formatted. 100% money-back guarantee.</p>
-        <p id="os-error" class="mt-3 hidden text-sm font-bold text-amber-600"></p>
+        <p id="os-error" role="alert" class="mt-3 hidden rounded-xl bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 ring-1 ring-amber-200"></p>
         <div class="mt-6 grid gap-3">
-          <a id="send-wa" href="#" target="_blank" rel="noopener" data-site="pages.order_wa" class="btn-active btn-shine rounded-full bg-[#25D366] px-6 py-3.5 text-sm font-bold text-white hover:brightness-95">Send via WhatsApp →</a>
+          <a id="send-wa" href="#" target="_blank" rel="noopener noreferrer" data-site="pages.order_wa" class="btn-active btn-shine rounded-full bg-[#15803D] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#166534]">Send via WhatsApp →</a>
           <a id="send-mail" href="#" data-site="pages.order_mail" class="btn-active rounded-full bg-dark px-6 py-3.5 text-sm font-bold text-white hover:bg-slate-800">Send via Email →</a>
           <button id="back-2" type="button" data-site="pages.order_back" class="btn-active rounded-full bg-white px-6 py-3 text-sm font-bold ring-1 ring-slate-300">← Back</button>
         </div>
@@ -125,12 +126,24 @@ const COLORS = [
       // Kamus halaman dari admin (pages.*); fallback Inggris bila API mati.
       var SITE = {};
       function S(key, fb) {
-        var v = (SITE.pages || {})[key];
+        var shortKey = String(key).replace(/^pages\./, '');
+        var pages = SITE.pages || {};
+        var v = pages[shortKey] || pages[key];
         return typeof v === 'string' && v !== '' ? v : fb;
       }
       var waNumber = typeof waNumberFallback !== 'undefined' ? waNumberFallback : '6281241525485';
       var orderEmail = typeof orderEmailFallback !== 'undefined' ? orderEmailFallback : 'hello@brandingpulse.co';
       var plan = initialKey, price = initialPrice, pname = initialName;
+      // Baca ?plan= di sisi klien (halaman SSG selalu punya searchParams kosong saat build).
+      try {
+        var qParam = (new URLSearchParams(window.location.search).get('plan') || '').toLowerCase();
+        var qBtn = qParam ? document.querySelector('.plan-btn[data-plan="' + qParam + '"]') : null;
+        if (qBtn) {
+          plan = qParam;
+          price = Number(qBtn.getAttribute('data-price')) || price;
+          pname = (qBtn.querySelector('span') || {}).textContent || pname;
+        }
+      } catch (e) {}
       var base = (typeof apiBase !== 'undefined' && apiBase) ? apiBase : '/api/v1';
       try {
         fetch(base + '/settings', { cache: 'no-store' }).then(function (r) {
@@ -210,6 +223,7 @@ const COLORS = [
           selectPlan(b.getAttribute('data-plan') || plan, Number(b.getAttribute('data-price')) || price, (b.querySelector('span') || {}).textContent || pname);
         });
       });
+      paintPlans();
       function paintChip(btn, on) {
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         btn.classList.toggle('ring-primary', on);
@@ -319,8 +333,8 @@ const COLORS = [
         closePicker();
       });
       if (customChip) customChip.addEventListener('click', function () {
-        if (customOn) { customOn = false; paintChip(customChip, false); }
-        else openPicker();
+        // Selalu buka picker agar tombol Remove & ubah warna dapat dijangkau
+        openPicker();
       });
       function vibeLabels() { return vibes.slice(); }
       function colorLabels() {
@@ -345,14 +359,30 @@ const COLORS = [
           row(esc(S('pages.order_r_contact', 'Contact')), esc(val('f-contact')) || '—') +
           row(esc(S('pages.order_r_notes', 'References')), esc(val('f-notes')) || '—');
       }
+      var formErr = document.getElementById('os-form-error');
+      function showFormErr(msg) {
+        if (!formErr) return;
+        if (!msg) { formErr.textContent = ''; formErr.classList.add('hidden'); return; }
+        formErr.textContent = msg;
+        formErr.classList.remove('hidden');
+        formErr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      var phoneRe = /^\+?[0-9][0-9\s().-]{5,}$/;
       var to2 = document.getElementById('to-2');
       if (to2) to2.addEventListener('click', function () {
+        showFormErr('');
         if (!val('f-name') || !val('f-business')) {
-          alert(S('pages.order_alert', 'Please fill in your name and company/brand first.'));
+          showFormErr(S('pages.order_alert', 'Please fill in your name and company/brand first.'));
+          return;
+        }
+        var contact = val('f-contact');
+        if (!contact || (contact.indexOf('@') >= 0 ? !emailRe.test(contact) : !phoneRe.test(contact))) {
+          showFormErr('Please enter a valid email address or WhatsApp number.');
           return;
         }
         if (vibes.length < 1) {
-          alert(S('pages.order_alert_vibe', 'Pick at least 1 vibe.'));
+          showFormErr(S('pages.order_alert_vibe', 'Pick at least 1 style / vibe.'));
           return;
         }
         show(2);
@@ -361,34 +391,90 @@ const COLORS = [
       var b1 = document.getElementById('back-1'); if (b1) b1.addEventListener('click', function () { show(1); });
       var b2 = document.getElementById('back-2'); if (b2) b2.addEventListener('click', function () { show(2); });
       var t3 = document.getElementById('to-3');
-      if (t3) t3.addEventListener('click', function () {
-        var t = document.getElementById('os-total'); if (t) t.textContent = '$' + price + ' · ' + pname;
-        var lines = [
-          S('pages.wa_greet', 'Hello BrandingPulse! I want to order a logo:') + '%0A%0A',
-          '• ' + S('pages.wa_name', 'Name') + ': ' + encodeURIComponent(val('f-name')) + '%0A',
-          '• ' + S('pages.wa_biz', 'Company') + ': ' + encodeURIComponent(val('f-business')) + '%0A',
-          '• ' + S('pages.wa_plan', 'Plan') + ': ' + encodeURIComponent(pname + ' ($' + price + ')') + '%0A',
-          '• ' + S('pages.wa_ind', 'Industry') + ': ' + encodeURIComponent(val('f-industry') || '-') + '%0A',
-          '• ' + S('pages.wa_target', 'Target') + ': ' + encodeURIComponent(val('f-target') || '-') + '%0A',
-          '• ' + S('pages.wa_vibe', 'Vibe') + ': ' + encodeURIComponent(vibeLabels().join(', ') || '-') + '%0A',
-          '• ' + S('pages.wa_color', 'Colors') + ': ' + encodeURIComponent(colorLabels().join(', ') || '-') + '%0A',
-          '• ' + S('pages.wa_contact', 'Contact') + ': ' + encodeURIComponent(val('f-contact') || '-') + '%0A',
-          '• ' + S('pages.wa_notes', 'References') + ': ' + encodeURIComponent(val('f-notes') || '-'),
-        ];
-        var msg = lines.join('');
+      var submittedHash = '';
+      var submittedId = '';
+      var submitting = false;
+      function buildLinks(orderId) {
+        var plainLines = [
+          S('pages.wa_greet', 'Hello BrandingPulse! I want to order a logo:'),
+          '',
+          (orderId ? '• Order ID: #' + String(orderId).slice(0, 8) : ''),
+          '• ' + S('pages.wa_name', 'Name') + ': ' + val('f-name'),
+          '• ' + S('pages.wa_biz', 'Company') + ': ' + val('f-business'),
+          '• ' + S('pages.wa_plan', 'Plan') + ': ' + pname + ' ($' + price + ')',
+          '• ' + S('pages.wa_ind', 'Industry') + ': ' + (val('f-industry') || '-'),
+          '• ' + S('pages.wa_target', 'Target') + ': ' + (val('f-target') || '-'),
+          '• ' + S('pages.wa_vibe', 'Vibe') + ': ' + (vibeLabels().join(', ') || '-'),
+          '• ' + S('pages.wa_color', 'Colors') + ': ' + (colorLabels().join(', ') || '-'),
+          '• ' + S('pages.wa_contact', 'Contact') + ': ' + (val('f-contact') || '-'),
+          '• ' + S('pages.wa_notes', 'References') + ': ' + (val('f-notes') || '-'),
+        ].filter(function (line, idx) { return idx === 1 || line !== ''; });
+        var plain = plainLines.join('\n');
         var wa = document.getElementById('send-wa');
-        if (wa) wa.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + msg);
+        if (wa) wa.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(plain));
         var mail = document.getElementById('send-mail');
         if (mail) mail.setAttribute('href',
           'mailto:' + orderEmail + '?subject=' + encodeURIComponent(S('pages.mail_subj', 'Logo order') + ' ' + pname + ' — ' + val('f-business')) +
-          '&body=' + msg.replace(/%0A/g, '\r\n'));
-        try {
-          fetch(base + '/orders', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan: plan, name: val('f-name'), business: val('f-business'), industry: val('f-industry'), target: val('f-target'), vibes: vibes, colors: colorLabels(), notes: val('f-notes'), email: val('f-contact') }),
-          }).catch(function () {});
-        } catch (e) {}
-        show(3);
+          '&body=' + encodeURIComponent(plain.replace(/\n/g, '\r\n')));
+      }
+      if (t3) t3.addEventListener('click', function () {
+        if (submitting) return;
+        var t = document.getElementById('os-total'); if (t) t.textContent = '$' + price + ' · ' + pname;
+        var errEl = document.getElementById('os-error');
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        var payload = {
+          plan: plan,
+          name: val('f-name'),
+          business: val('f-business'),
+          industry: val('f-industry'),
+          target: val('f-target'),
+          vibes: vibes,
+          colors: colorLabels(),
+          notes: val('f-notes'),
+          email: val('f-contact'),
+        };
+        var hash = JSON.stringify(payload);
+        if (submittedId && submittedHash === hash) {
+          buildLinks(submittedId);
+          show(3);
+          return;
+        }
+        submitting = true;
+        var prevText = t3.textContent;
+        t3.textContent = 'Saving brief…';
+        t3.setAttribute('disabled', 'true');
+        fetch(base + '/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: hash,
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            return { ok: r.ok, data: j && (j.data || j), error: j && j.error };
+          });
+        }).then(function (res) {
+          if (res.ok && res.data && res.data.id) {
+            submittedId = String(res.data.id);
+            submittedHash = hash;
+          } else if (errEl) {
+            errEl.textContent = res.error
+              ? 'Could not auto-save brief (' + res.error + '), but you can still send it via WhatsApp or Email below.'
+              : 'Could not auto-save brief — you can still send it directly via WhatsApp or Email below.';
+            errEl.classList.remove('hidden');
+          }
+          buildLinks(submittedId);
+          show(3);
+        }).catch(function () {
+          if (errEl) {
+            errEl.textContent = 'Connection issue while saving brief — you can still send it directly via WhatsApp or Email below.';
+            errEl.classList.remove('hidden');
+          }
+          buildLinks('');
+          show(3);
+        }).finally(function () {
+          submitting = false;
+          t3.textContent = prevText;
+          t3.removeAttribute('disabled');
+        });
       });
     })();
   </script>

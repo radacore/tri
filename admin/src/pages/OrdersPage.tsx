@@ -18,13 +18,17 @@ import ImageUploader from "../components/ImageUploader";
 import OrderInvoice from "../components/OrderInvoice";
 import { useConfirm } from "../components/ConfirmDialog";
 import { toast } from "../components/Layout";
+import { isSafeHref } from "../lib/sanitize";
 
 const TIER_USD: Record<string, number> = { starter: 49, professional: 149, premium: 399 };
 const WA_NUMBER = "6281241525485";
 
 function waNumber(raw?: string | null) {
-  const d = String(raw ?? "").replace(/\D/g, "");
-  if (!d) return "";
+  const s = String(raw ?? "").trim();
+  // Jangan ekstrak angka dari alamat email (mis. john99@gmail.com -> 99)
+  if (!s || s.includes("@")) return "";
+  const d = s.replace(/\D/g, "");
+  if (d.length < 7) return "";
   if (d.startsWith("62")) return d;
   if (d.startsWith("0")) return "62" + d.slice(1);
   return d;
@@ -342,10 +346,16 @@ export default function OrdersPage() {
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge status={selected.status} />
-              <a className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline" target="_blank" rel="noreferrer"
+              <a className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline" target="_blank" rel="noopener noreferrer"
                 href={waLink(selected.customer_phone || selected.customer_email, `Halo ${selected.customer_name}, ini BrandingPulse terkait order #${shortId(selected.id)} (${selected.tier}, ${centsToUSD(selected.total_cents)}).`)}>
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
+              {selected.status === "paid" && (
+                <a className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline" target="_blank" rel="noopener noreferrer"
+                  href={waLink(selected.customer_phone || selected.customer_email, paidMsg(selected))}>
+                  <MessageCircle className="h-3.5 w-3.5" /> Confirm payment
+                </a>
+              )}
             </div>
 
             {selected.status === "pending" && (
@@ -377,8 +387,8 @@ export default function OrdersPage() {
               </div>
               <div>
             <h3 className="text-sm font-semibold text-ink-primary">Payment proof</h3>
-            {selected.payment_proof || proof ? (
-              <a href={proof || selected.payment_proof || ""} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+            {(selected.payment_proof || proof) && isSafeHref(proof || selected.payment_proof || "") ? (
+              <a href={proof || selected.payment_proof || ""} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
                 <ExternalLink className="h-3.5 w-3.5" /> View proof
               </a>
             ) : <p className="mt-1 text-xs text-ink-secondary">None yet.</p>}
@@ -391,20 +401,38 @@ export default function OrdersPage() {
             </div>
 
             <h3 className="mt-4 text-sm font-semibold text-ink-primary">Deliverables</h3>
-            <ul className="text-xs">
+            <ul className="space-y-1 text-xs">
               {(selected.deliverables ?? []).map((d, i) => (
-                <li key={i} className="break-all"><a href={d} target="_blank" rel="noreferrer" className="text-brand hover:underline">{d}</a></li>
+                <li key={i} className="flex items-center justify-between gap-2 break-all">
+                  {isSafeHref(d) ? (
+                    <a href={d} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{d}</a>
+                  ) : (
+                    <span className="text-ink-secondary">{d}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="shrink-0 text-[11px] font-semibold text-[#991b1b] hover:underline"
+                    onClick={() =>
+                      updateMut.mutate({
+                        id: selected.id,
+                        deliverables: (selected.deliverables ?? []).filter((_, idx) => idx !== i),
+                      })
+                    }
+                  >
+                    Remove
+                  </button>
+                </li>
               ))}
               {(selected.deliverables ?? []).length === 0 && <li className="text-ink-secondary">No files yet.</li>}
             </ul>
             {(selected.deliverables ?? []).length > 0 && (
-              <a className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline" target="_blank" rel="noreferrer"
+              <a className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline" target="_blank" rel="noopener noreferrer"
                 href={waLink(selected.customer_phone || selected.customer_email, deliverMsg({ ...selected, deliverables: [...(selected.deliverables ?? []), ...(deliverable ? [deliverable] : [])] }))}>
                 <MessageCircle className="h-3.5 w-3.5" /> Send via WhatsApp
               </a>
             )}
 
-            {["completed", "delivered"].includes(selected.status) && (
+            {["paid", "in_progress", "revision", "completed", "delivered"].includes(selected.status) && (
               <>
                 <h3 className="mt-4 text-sm font-semibold text-ink-primary">Invoice (PDF / image)</h3>
                 <OrderInvoice order={selected} />

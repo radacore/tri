@@ -17,7 +17,15 @@ const ATTRS = new Set([
 function safeUrl(v: string, attr: string): boolean {
   const s = v.trim().toLowerCase();
   if (!s) return true;
-  if (s.startsWith("javascript:") || s.startsWith("data:text/html") || s.startsWith("vbscript:")) return false;
+  if (
+    s.startsWith("//") ||
+    s.startsWith("javascript:") ||
+    s.startsWith("data:") ||
+    s.startsWith("vbscript:") ||
+    s.startsWith("blob:")
+  ) {
+    return false;
+  }
   if (attr === "href") {
     return (
       s.startsWith("http://") || s.startsWith("https://") ||
@@ -26,8 +34,7 @@ function safeUrl(v: string, attr: string): boolean {
   }
   return (
     s.startsWith("http://") || s.startsWith("https://") ||
-    s.startsWith("blob:") || s.startsWith("/") ||
-    (!s.includes(":") && !s.startsWith("//"))
+    s.startsWith("/") || !s.includes(":")
   );
 }
 
@@ -46,7 +53,7 @@ function cleanNode(root: ParentNode) {
   for (const el of els) {
     const tag = el.tagName.toLowerCase();
     if (!TAGS.has(tag)) {
-      if (["script", "style", "iframe", "object", "embed", "link", "meta"].includes(tag)) remove.push(el);
+      if (["script", "style", "iframe", "object", "embed", "link", "meta", "foreignobject", "template", "noscript", "svg", "math"].includes(tag)) remove.push(el);
       else unwrap.push(el);
       continue;
     }
@@ -57,6 +64,13 @@ function cleanNode(root: ParentNode) {
         continue;
       }
       if ((k === "href" || k === "src") && !safeUrl(a.value, k)) el.removeAttribute(a.name);
+    }
+    if (tag === "a" && el.getAttribute("target")?.toLowerCase() === "_blank") {
+      const cur = (el.getAttribute("rel") || "").toLowerCase();
+      const parts = new Set(cur.split(/\s+/).filter(Boolean));
+      parts.add("noopener");
+      parts.add("noreferrer");
+      el.setAttribute("rel", Array.from(parts).join(" "));
     }
   }
   for (const el of unwrap) {

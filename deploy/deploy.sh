@@ -40,19 +40,27 @@ REL="$BASE/releases/$STAMP"
 
 # --- satu koneksi SSH dipakai ulang (hemat handshake; dipasang setelah deteksi) ---
 SOCK=""
+TMP_WORK=""
+TMP_TAR=""
 ssh_init() {
-  SOCK="/tmp/lp-ssh-$TARGET-$(date +%s)"
+  SOCK="/tmp/lp-ssh-$TARGET-$(date +%s)-$$"
   SSH="ssh -o ControlPath=$SOCK -o ControlMaster=auto -o ControlPersist=60"
   SCP="scp -o ControlPath=$SOCK"
   ssh -o ControlPath=$SOCK -o ControlMaster=auto -o ControlPersist=60 -f -N "$SERVER"
 }
-cleanup_ssh() { if [[ -n "$SOCK" ]]; then ssh -O exit -o ControlPath=$SOCK "$SERVER" 2>/dev/null || true; rm -f "$SOCK"; fi; return 0; }
+cleanup_ssh() {
+  if [[ -n "$SOCK" ]]; then ssh -O exit -o ControlPath=$SOCK "$SERVER" 2>/dev/null || true; rm -f "$SOCK"; fi
+  if [[ -n "$TMP_WORK" && -d "$TMP_WORK" ]]; then rm -rf "$TMP_WORK"; fi
+  if [[ -n "$TMP_TAR" && -f "$TMP_TAR" ]]; then rm -f "$TMP_TAR"; fi
+  return 0
+}
 trap cleanup_ssh EXIT
 
 rollback() {
   local stamp="$1"
+  [[ -n "$stamp" ]] || { echo "sebutkan stamp rilis untuk rollback"; exit 1; }
   echo "== rollback $TARGET ke $stamp =="
-  ssh "$SERVER" "ln -sfn $BASE/releases/$stamp $BASE/current && sudo systemctl restart $SVC && sudo systemctl reload nginx"
+  ssh "$SERVER" "test -d '$BASE/releases/$stamp' || { echo 'rilis $stamp tidak ditemukan'; exit 1; }; ln -sfn '$BASE/releases/$stamp' '$BASE/current' && sudo systemctl restart '$SVC' && sudo systemctl reload nginx"
   cf_purge
   echo "OK — $TARGET kembali ke $stamp"
 }
@@ -68,11 +76,8 @@ cf_purge() {
   local host="${HOST#https://}"
   local hdr=(-H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
   if curl -sm 15 -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
-    "${hdr[@]}" --data "{\"prefixes\":[\"$host/admin/\",\"$host/blog/\",\"$host/case-studies/\"]}" 2>/dev/null | grep -q '"success":true'; then
-    echo "  (cache CF di-purge)"
-  elif curl -sm 15 -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
     "${hdr[@]}" --data '{"purge_everything":true}' 2>/dev/null | grep -q '"success":true'; then
-    echo "  (cache CF di-purge total — prefix tak didukung paket ini)"
+    echo "  (cache CF di-purge)"
   else
     echo "  WARN: purge CF gagal — hard refresh bila masih basi"
   fi
@@ -87,8 +92,9 @@ if [[ "$TARGET" == "prod" ]]; then
   [[ -n "$REF" ]] || { echo "prod wajib sebut tag: $0 prod v1.2.0"; exit 1; }
   git fetch --tags -q
   git rev-parse "$REF^{tag}" >/dev/null || { echo "tag $REF tidak ada"; exit 1; }
-  git archive "$REF" -o /tmp/lp-$REF.tar
-  WORK=$(mktemp -d); tar -xf /tmp/lp-$REF.tar -C "$WORK"; cd "$WORK"
+  TMP_TAR="/tmp/lp-$REF-$$.tar"
+  git archive "$REF" -o "$TMP_TAR"
+  TMP_WORK=$(mktemp -d); WORK="$TMP_WORK"; tar -xf "$TMP_TAR" -C "$WORK"; cd "$WORK"
 else
   # dev = ujung main yang sedang aktif (harus bersih)
   git diff --quiet && git diff --cached --quiet || { echo "working tree kotor — commit dulu"; exit 1; }
@@ -147,7 +153,9 @@ ssh_init
 BUILD_FAIL=0
 if [[ "$ONLY" != web ]]; then
   echo "== build backend (server) =="
-  tar -czf /tmp/lp-backend.tgz -C "$WORK/backend" . &
+  # Kecualikan .env lokal dan folder uploads agar rahasia lokal tidak ikut terkirim
+  tar --exclude='.env' --exclude='.env.*' --exclude='uploads' --exclude='*.log' \
+    -czf "/tmp/lp-backend-$STAMP.tgz" -C "$WORK/backend" . &
   BPID_TAR=$!
 fi
 if [[ "$ONLY" != api ]]; then
@@ -161,24 +169,32 @@ FAIL=0
 if [[ -n "${BPID_TAR:-}" ]]; then wait $BPID_TAR || FAIL=1; fi
 if [[ -n "${NPID_F:-}" ]]; then wait $NPID_F || FAIL=1; fi
 if [[ -n "${NPID_A:-}" ]]; then wait $NPID_A || FAIL=1; fi
+if [[ "$FAIL" == 1 ]]; then echo "PERSIAPAN BUILD GAGAL — deploy dibatalkan."; exit 1; fi
 # NOTE: tar/scp/upload backend menyusul di bawah agar pesan urut;
 # build Go-nya sendiri dijalankan paralel dengan npm build via blok berikut.
 if [[ "$ONLY" != web ]]; then
   echo "== upload + build Go di server =="
-  $SCP -q /tmp/lp-backend.tgz "$SERVER:/tmp/" && rm -f /tmp/lp-backend.tgz
-  $SSH "$SERVER" "rm -rf /tmp/lp-src $REL && mkdir -p /tmp/lp-src $REL && tar -xzf /tmp/lp-backend.tgz -C /tmp/lp-src && cd /tmp/lp-src && export PATH=\$PATH:/usr/local/go/bin && go build -o $REL/api ./cmd/server && rm -rf /tmp/lp-src /tmp/lp-backend.tgz && chown -R brandingpulse:brandingpulse $REL" &
+  $SCP -q "/tmp/lp-backend-$STAMP.tgz" "$SERVER:/tmp/" && rm -f "/tmp/lp-backend-$STAMP.tgz"
+  $SSH "$SERVER" "rm -rf /tmp/lp-src-$STAMP $REL && mkdir -p /tmp/lp-src-$STAMP $REL && tar -xzf /tmp/lp-backend-$STAMP.tgz -C /tmp/lp-src-$STAMP && cd /tmp/lp-src-$STAMP && export PATH=\$PATH:/usr/local/go/bin && go build -o $REL/api ./cmd/server && rm -rf /tmp/lp-src-$STAMP /tmp/lp-backend-$STAMP.tgz && chown -R brandingpulse:brandingpulse $REL" >"/tmp/lp-build-go-$STAMP.log" 2>&1 &
   BPID_GO=$!
 fi
 if [[ "$ONLY" != api ]]; then
   echo "== build landing =="
-  (cd "$WORK/frontend" && PUBLIC_API_URL="$API_URL" PUBLIC_SITE_URL="$SITE_URL" npm run build >/dev/null 2>&1) &
+  (cd "$WORK/frontend" && PUBLIC_API_URL="$API_URL" PUBLIC_SITE_URL="$SITE_URL" npm run build >"/tmp/lp-build-landing-$STAMP.log" 2>&1) &
   BPID_L=$!
   echo "== build admin =="
-  (cd "$WORK/admin" && VITE_API_URL="$API_URL" VITE_LANDING_URL="$SITE_URL" VITE_SITE_URL="$SITE_URL" npm run build >/dev/null 2>&1) &
+  (cd "$WORK/admin" && VITE_API_URL="$API_URL" VITE_LANDING_URL="$SITE_URL" VITE_SITE_URL="$SITE_URL" npm run build >"/tmp/lp-build-admin-$STAMP.log" 2>&1) &
   BPID_A2=$!
 fi
 for p in ${BPID_GO:-} ${BPID_L:-} ${BPID_A2:-}; do wait $p || FAIL=1; done
-if [[ "$FAIL" == 1 ]]; then echo "BUILD GAGAL — deploy dibatalkan."; exit 1; fi
+if [[ "$FAIL" == 1 ]]; then
+  echo "BUILD GAGAL — log terakhir:"
+  for lf in "/tmp/lp-build-go-$STAMP.log" "/tmp/lp-build-landing-$STAMP.log" "/tmp/lp-build-admin-$STAMP.log"; do
+    [[ -f "$lf" ]] && { echo "--- $(basename "$lf") ---"; tail -25 "$lf"; }
+  done
+  exit 1
+fi
+rm -f "/tmp/lp-build-go-$STAMP.log" "/tmp/lp-build-landing-$STAMP.log" "/tmp/lp-build-admin-$STAMP.log"
 
 echo "== kirim $STAMP ke $TARGET =="
 $SSH "$SERVER" "mkdir -p $REL/landing $REL/admin"
@@ -197,8 +213,11 @@ fi
 if [[ "$SKIP_DB" == 1 ]]; then
   echo "== migrasi DB dilewati (--skip-db) =="
 else
-  echo "== migrasi DB $TARGET =="
+  echo "== backup & migrasi DB $TARGET =="
   DBNAME="brandingpulse"; [ "$TARGET" = dev ] && DBNAME="brandingpulse_dev"
+  # Backup cepat sebelum migrasi (simpan 7 backup terbaru)
+  $SSH "$SERVER" "mkdir -p $BASE/backups && set -a && . $BASE/.env && set +a && PGPASSWORD=\"\$DB_PASSWORD\" pg_dump -h localhost -U brandingpulse $DBNAME | gzip > $BASE/backups/${DBNAME}-${STAMP}.sql.gz && ls -1t $BASE/backups/${DBNAME}-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f" \
+    && echo "  - backup DB: OK" || echo "  WARN: backup DB gagal — lanjut hati-hati"
   # Pra-penerbangan: uji semua migrasi ke database scratch lokal.
   # Butuh koneksi superuser lokal; set PREFLIGHT_DB_URL (mis.
   # postgres://postgres@localhost:5432/postgres?sslmode=disable).
@@ -252,11 +271,22 @@ elif [[ "$TARGET" == dev ]]; then
     echo "  (DB sudah berisi — seed dilewati)"
   fi
 fi
-$SSH "$SERVER" "chmod +x $REL/api && chown -R brandingpulse:brandingpulse $REL && ln -sfn $REL $BASE/current && sudo systemctl restart $SVC && sudo systemctl reload nginx"
-sleep 3
+$SSH "$SERVER" "chmod +x $REL/api && chown -R brandingpulse:brandingpulse $REL && ln -sfn $REL $BASE/current && sudo systemctl restart $SVC && sudo systemctl reload nginx && ls -1dt $BASE/releases/* 2>/dev/null | tail -n +6 | xargs -r rm -rf"
 echo "== cek =="
-curl -sm 10 "$HOST/api/v1/health" || echo "WARN: health check gagal — cek manual"
-curl -sm 10 -o /dev/null -w "landing %{http_code}\n" "$HOST/" || true
+HEALTH_OK=0
+for i in 1 2 3 4 5; do
+  if curl -sfm 5 "$HOST/api/v1/health" | grep -q '"ok":true'; then
+    HEALTH_OK=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$HEALTH_OK" != 1 ]]; then
+  echo "GAGAL: health check tidak merespons ok=true di $HOST/api/v1/health"
+  exit 1
+fi
+echo "  health: OK"
+curl -sm 10 -o /dev/null -w "  landing %{http_code}\n" "$HOST/" || true
 cf_purge
 if [[ "$TARGET" == dev ]]; then
   git -C "$WORK" rev-parse HEAD > /tmp/lp-deploy-dev 2>/dev/null || true

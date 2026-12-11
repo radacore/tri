@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"image"
+	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
@@ -14,12 +15,17 @@ import (
 	"github.com/chai2010/webp"
 	"github.com/google/uuid"
 	"golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 	"brandingpulse/backend/internal/config"
 	"brandingpulse/backend/internal/sanitize"
 )
 
-const maxUploadBytes = 10 << 20 // 10MB
-const maxWidth = 2560
+const (
+	maxUploadBytes = 10 << 20 // 10MB
+	maxWidth       = 2560
+	maxDecodeDim   = 8192
+	maxDecodePx    = 25_000_000 // ~25MP, cegah decompression bomb OOM
+)
 
 // UploadFile accepts multipart image (max 10MB), SVG passthrough, raster to WebP q82.
 func UploadFile(cfg *config.Config) http.HandlerFunc {
@@ -28,6 +34,9 @@ func UploadFile(cfg *config.Config) http.HandlerFunc {
 		if err := r.ParseMultipartForm(maxUploadBytes + (1 << 20)); err != nil {
 			fail(w, http.StatusBadRequest, "file too large (max 10MB)")
 			return
+		}
+		if r.MultipartForm != nil {
+			defer r.MultipartForm.RemoveAll()
 		}
 		f, hdr, err := r.FormFile("file")
 		if err != nil {
@@ -54,7 +63,10 @@ func UploadFile(cfg *config.Config) http.HandlerFunc {
 		}
 		ct := http.DetectContentType(raw)
 		name := strings.ToLower(hdr.Filename)
-		isSVG := strings.HasSuffix(name, ".svg") || ct == "image/svg+xml" || bytes.HasPrefix(bytes.TrimSpace(raw), []byte("<svg")) || bytes.Contains(bytes.TrimSpace(raw), []byte("<svg"))
+		trimmed := bytes.TrimSpace(raw)
+		looksLikeSVG := bytes.HasPrefix(trimmed, []byte("<svg")) ||
+			(bytes.HasPrefix(trimmed, []byte("<?xml")) && bytes.Contains(trimmed[:min(len(trimmed), 1024)], []byte("<svg")))
+		isSVG := strings.HasSuffix(name, ".svg") || ct == "image/svg+xml" || (!strings.HasPrefix(ct, "image/") && looksLikeSVG)
 		if err := os.MkdirAll(cfg.UploadDir, 0o755); err != nil {
 			fail(w, http.StatusInternalServerError, "upload dir unavailable")
 			return
@@ -89,6 +101,15 @@ func UploadFile(cfg *config.Config) http.HandlerFunc {
 			fail(w, http.StatusBadRequest, "only image files are allowed")
 			return
 		}
+		imgCfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
+		if err != nil {
+			fail(w, http.StatusBadRequest, "unsupported image format")
+			return
+		}
+		if imgCfg.Width <= 0 || imgCfg.Height <= 0 || imgCfg.Width > maxDecodeDim || imgCfg.Height > maxDecodeDim || int64(imgCfg.Width)*int64(imgCfg.Height) > maxDecodePx {
+			fail(w, http.StatusBadRequest, "image dimensions too large")
+			return
+		}
 		img, _, err := image.Decode(bytes.NewReader(raw))
 		if err != nil {
 			fail(w, http.StatusBadRequest, "unsupported image format")
@@ -97,12 +118,10 @@ func UploadFile(cfg *config.Config) http.HandlerFunc {
 		bounds := img.Bounds()
 		srcW, srcH := bounds.Dx(), bounds.Dy()
 		dstW, dstH := srcW, srcH
-		if srcW > maxWidth {
-			dstW = maxWidth
-			dstH = int(float64(srcH) * float64(maxWidth) / float64(srcW))
-			if dstH < 1 {
-				dstH = 1
-			}
+		if srcW > maxWidth || srcH > maxWidth {
+			scale := float64(maxWidth) / float64(max(srcW, srcH))
+			dstW = max(1, int(float64(srcW)*scale))
+			dstH = max(1, int(float64(srcH)*scale))
 			dst := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
 			draw.ApproxBiLinear.Scale(dst, dst.Bounds(), img, bounds, draw.Over, nil)
 			img = dst

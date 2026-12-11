@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -61,9 +63,21 @@ func CreateOrder(pool *pgxpool.Pool, cfg *config.Config) http.HandlerFunc {
 		// Batas panjang & ukuran array: cegah input ekstrem sebelum menyentuh DB.
 		if len(name) > 120 || len(business) > 160 ||
 			len(body.Industry) > 120 || len(body.Target) > 200 || len(body.Notes) > 4000 ||
-			len(body.Vibes) > 20 || len(body.Colors) > 20 {
+			len(body.Vibes) > 20 || len(body.Colors) > 20 || len(body.Brief) > 8192 {
 			fail(w, http.StatusBadRequest, "input too long")
 			return
+		}
+		for _, v := range body.Vibes {
+			if len(v) > 64 {
+				fail(w, http.StatusBadRequest, "input too long")
+				return
+			}
+		}
+		for _, c := range body.Colors {
+			if len(c) > 64 {
+				fail(w, http.StatusBadRequest, "input too long")
+				return
+			}
 		}
 		if contact == "" {
 			fail(w, http.StatusBadRequest, "contact (email or WhatsApp) is required")
@@ -96,8 +110,11 @@ func CreateOrder(pool *pgxpool.Pool, cfg *config.Config) http.HandlerFunc {
 		}
 		if len(body.Brief) > 0 {
 			var extra map[string]any
-			if json.Unmarshal(body.Brief, &extra) == nil {
+			if json.Unmarshal(body.Brief, &extra) == nil && len(extra) <= 20 {
 				for k, v := range extra {
+					if len(k) > 64 {
+						continue
+					}
 					if _, exists := briefMap[k]; !exists {
 						briefMap[k] = v
 					}
@@ -183,16 +200,6 @@ func AdminListOrders(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		defer rows.Close()
-		type row struct {
-			ID, CustomerName, CustomerEmail, PackageTier, Status string
-			Brief                                                json.RawMessage
-			Amount                                               int
-			Currency                                             string
-			StripeSession                                        *string
-			PaidAt                                               *string
-			CreatedAt, UpdatedAt                                 string
-		}
-		_ = row{}
 		items := []map[string]any{}
 		for rows.Next() {
 			var id, cn, ce, pt, st, stage, cur string
@@ -291,13 +298,20 @@ func AdminUpdateOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		ctx := r.Context()
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "transaction failed")
+			return
+		}
+		defer tx.Rollback(ctx)
 		var prev, prevStage string
-		err := pool.QueryRow(ctx, `SELECT status, COALESCE(stage,'brief') FROM orders WHERE id=$1`, id).Scan(&prev, &prevStage)
+		err = tx.QueryRow(ctx, `SELECT status, COALESCE(stage,'brief') FROM orders WHERE id=$1 FOR UPDATE`, id).Scan(&prev, &prevStage)
 		if err != nil {
 			fail(w, http.StatusNotFound, "order not found")
 			return
 		}
 		stageTo := ""
+		stageChanged := false
 		if body.Stage != nil {
 			stageTo = strings.ToLower(strings.TrimSpace(*body.Stage))
 			validStage := map[string]bool{"brief": true, "concepts": true, "revision": true, "delivery": true, "done": true}
@@ -305,11 +319,14 @@ func AdminUpdateOrder(pool *pgxpool.Pool) http.HandlerFunc {
 				fail(w, http.StatusBadRequest, "invalid stage")
 				return
 			}
-			if _, err := pool.Exec(ctx, `UPDATE orders SET stage=$1, updated_at=NOW() WHERE id=$2`, stageTo, id); err != nil {
+			if _, err := tx.Exec(ctx, `UPDATE orders SET stage=$1, updated_at=NOW() WHERE id=$2`, stageTo, id); err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
-			prevStage = stageTo
+			if stageTo != prevStage {
+				stageChanged = true
+				prevStage = stageTo
+			}
 		}
 		var note *string
 		if body.Note != nil && strings.TrimSpace(*body.Note) != "" {
@@ -325,55 +342,66 @@ func AdminUpdateOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 			var newStage string
 			if st == "paid" {
-				err = pool.QueryRow(ctx, `UPDATE orders SET status='paid', paid_at=COALESCE(paid_at, NOW()), stage=CASE WHEN stage='brief' THEN 'concepts' ELSE stage END, updated_at=NOW() WHERE id=$1 RETURNING stage`, id).Scan(&newStage)
+				err = tx.QueryRow(ctx, `UPDATE orders SET status='paid', paid_at=COALESCE(paid_at, NOW()), stage=CASE WHEN stage='brief' THEN 'concepts' ELSE stage END, updated_at=NOW() WHERE id=$1 RETURNING stage`, id).Scan(&newStage)
 			} else {
-				_, err = pool.Exec(ctx, `UPDATE orders SET status=$1, updated_at=NOW() WHERE id=$2`, st, id)
+				_, err = tx.Exec(ctx, `UPDATE orders SET status=$1, updated_at=NOW() WHERE id=$2`, st, id)
 			}
 			if err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
-			// Satu baris history per transisi status; stage_to hanya diisi bila
-			// tahap benar-benar ikut berpindah.
 			var stageArg any
 			if newStage != "" && newStage != prevStage {
 				stageArg = newStage
 				prevStage = newStage
-				stageTo = "" // sudah tercatat di baris ini
+				stageChanged = false
+			} else if stageChanged {
+				stageArg = stageTo
+				stageChanged = false
 			}
-			_, _ = pool.Exec(ctx, `INSERT INTO order_status_history (order_id, from_status, to_status, stage_to, note) VALUES ($1,$2,$3,$4,$5)`, id, prev, st, stageArg, note)
+			if _, err := tx.Exec(ctx, `INSERT INTO order_status_history (order_id, from_status, to_status, stage_to, note) VALUES ($1,$2,$3,$4,$5)`, id, prev, st, stageArg, note); err != nil {
+				fail(w, http.StatusInternalServerError, "history failed")
+				return
+			}
 			prev = st
 		}
-		if stageTo != "" {
+		if stageChanged {
 			n := "moved to " + stageTo + " via kanban"
 			if note != nil {
 				n = *note
 			}
-			_, _ = pool.Exec(ctx, `INSERT INTO order_status_history (order_id, from_status, to_status, stage_to, note) VALUES ($1,$2,$2,$3,$4)`, id, prev, stageTo, n)
+			if _, err := tx.Exec(ctx, `INSERT INTO order_status_history (order_id, from_status, to_status, stage_to, note) VALUES ($1,$2,$2,$3,$4)`, id, prev, stageTo, n); err != nil {
+				fail(w, http.StatusInternalServerError, "history failed")
+				return
+			}
 		}
 		if body.Deliverables != nil {
-			if _, err := pool.Exec(ctx, `UPDATE orders SET deliverables=$1, updated_at=NOW() WHERE id=$2`, body.Deliverables, id); err != nil {
+			if _, err := tx.Exec(ctx, `UPDATE orders SET deliverables=$1, updated_at=NOW() WHERE id=$2`, body.Deliverables, id); err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
 		}
 		if body.PaymentProof != nil {
-			if _, err := pool.Exec(ctx, `UPDATE orders SET payment_proof=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.PaymentProof), id); err != nil {
+			if _, err := tx.Exec(ctx, `UPDATE orders SET payment_proof=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.PaymentProof), id); err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
 		}
 		if body.Phone != nil {
-			if _, err := pool.Exec(ctx, `UPDATE orders SET customer_phone=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.Phone), id); err != nil {
+			if _, err := tx.Exec(ctx, `UPDATE orders SET customer_phone=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.Phone), id); err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
 		}
 		if body.Notes != nil {
-			if _, err := pool.Exec(ctx, `UPDATE orders SET notes=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.Notes), id); err != nil {
+			if _, err := tx.Exec(ctx, `UPDATE orders SET notes=NULLIF($1,''), updated_at=NOW() WHERE id=$2`, strings.TrimSpace(*body.Notes), id); err != nil {
 				fail(w, http.StatusInternalServerError, "update failed")
 				return
 			}
+		}
+		if err := tx.Commit(ctx); err != nil {
+			fail(w, http.StatusInternalServerError, "commit failed")
+			return
 		}
 		ok(w, map[string]any{"id": id, "status": prev})
 	}
@@ -402,8 +430,14 @@ func AdminCreateOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			fail(w, http.StatusBadRequest, "package_tier must be starter|professional|premium")
 			return
 		}
-		if b.AmountUSD != nil && *b.AmountUSD > 0 {
-			amount = int(*b.AmountUSD * 100)
+		if b.AmountUSD != nil {
+			if *b.AmountUSD < 0 || *b.AmountUSD > 1_000_000 {
+				fail(w, http.StatusBadRequest, "invalid amount_usd")
+				return
+			}
+			if *b.AmountUSD > 0 {
+				amount = int(math.Round(*b.AmountUSD * 100))
+			}
 		}
 		if name == "" {
 			fail(w, http.StatusBadRequest, "customer_name is required")
@@ -439,10 +473,18 @@ func OrdersSummary(pool *pgxpool.Pool) http.HandlerFunc {
 		args := []any{}
 		where := "1=1"
 		if from != "" {
+			if _, err := time.Parse("2006-01-02", from); err != nil {
+				fail(w, http.StatusBadRequest, "invalid from date (YYYY-MM-DD)")
+				return
+			}
 			args = append(args, from)
 			where += fmt.Sprintf(" AND created_at >= $%d::date", len(args))
 		}
 		if to != "" {
+			if _, err := time.Parse("2006-01-02", to); err != nil {
+				fail(w, http.StatusBadRequest, "invalid to date (YYYY-MM-DD)")
+				return
+			}
 			args = append(args, to)
 			where += fmt.Sprintf(" AND created_at < ($%d::date + INTERVAL '1 day')", len(args))
 		}

@@ -38,7 +38,7 @@ const loop = [...items, ...items]; // digandakan agar marquee mulus
                 <cite class="text-base font-bold tracking-tight text-slate-900 not-italic">{t.name}</cite>
                 <span class="text-[13px] text-slate-500">{t.role}</span>
               </div>
-              <div class="flex shrink-0 items-center gap-[3px] pt-1 text-amber-400" role="img" aria-label={`${t.rating} out of 5 stars`}>★★★★★</div>
+              <div class="flex shrink-0 items-center gap-[3px] pt-1 text-amber-400" role="img" aria-label={`${t.rating} out of 5 stars`}>{'★★★★★'.slice(0, Math.max(0, Math.min(5, Number(t.rating) || 5)))}</div>
             </figcaption>
             <blockquote class="text-[15px] leading-relaxed text-slate-700">
               “{t.quote}”
@@ -50,7 +50,7 @@ const loop = [...items, ...items]; // digandakan agar marquee mulus
   </div>
   <!-- mobile: marquee vertikal 2 kartu, jalan otomatis -->
   <div class="mx-auto max-w-md overflow-hidden px-5 md:hidden" aria-label="Testimonials" style="height:340px;-webkit-mask-image:linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);mask-image:linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent)">
-    <div id="tst-track-mobile" class="v-track flex flex-col gap-4">
+    <div id="tst-track-mobile" class="tst-v-track flex flex-col gap-4">
       {loop.map((t, i) => (
         <figure
           class="flex shrink-0 select-none flex-col gap-2 rounded-[20px] border border-slate-200 bg-white px-5 py-4 shadow-sm"
@@ -61,7 +61,7 @@ const loop = [...items, ...items]; // digandakan agar marquee mulus
               <cite class="text-sm font-bold tracking-tight text-slate-900 not-italic">{t.name}</cite>
               <span class="text-xs text-slate-500">{t.role}</span>
             </div>
-            <div class="flex shrink-0 items-center gap-[3px] text-sm text-amber-400" role="img" aria-label={`${t.rating} out of 5 stars`}>★★★★★</div>
+            <div class="flex shrink-0 items-center gap-[3px] text-sm text-amber-400" role="img" aria-label={`${t.rating} out of 5 stars`}>{'★★★★★'.slice(0, Math.max(0, Math.min(5, Number(t.rating) || 5)))}</div>
           </figcaption>
           <blockquote class="line-clamp-3 text-sm leading-relaxed text-slate-700">
             “{t.quote}”
@@ -117,11 +117,14 @@ const loop = [...items, ...items]; // digandakan agar marquee mulus
   void (async () => {
     const list = await loadTestimonials(window.__lpApiBase || '/api/v1');
     const sec = document.querySelector('[data-testimonials]');
+    const heading = document.getElementById('testimonials');
     if (list.length === 0) {
       sec?.setAttribute('hidden', '');
+      heading?.setAttribute('hidden', '');
       return;
     }
     sec?.removeAttribute('hidden');
+    heading?.removeAttribute('hidden');
     const desk = document.getElementById('tst-track');
     if (desk) {
       desk.innerHTML =

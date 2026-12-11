@@ -12,7 +12,7 @@ const {
 } = Astro.props as Props;
 import '../styles/global.css';
 import { API as LP_API_BASE } from '../lib/api';
-const site = import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co';
+const site = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
 // SEO dari admin (site_settings.seo): dibaca saat build agar crawler
 // melihat tag final tanpa JavaScript. Runtime override tetap via data-site.
 let seo: Record<string, string> = {};
@@ -31,8 +31,10 @@ const title =
 const description =
   descProp || seo.default_description ||
   'Custom logo & brand identity. From $49, ready in 48 hours, 100% money-back guarantee.';
-const absolute = (u: string) => (/^https?:\/\//i.test(u) ? u : site.replace(/\/$/, '') + (u.startsWith('/') ? u : `/${u}`));
-const ogImage = imageProp ? absolute(imageProp) : seo.og_image || `${site}/og-cover.jpg`;
+const absolute = (u: string) => (/^https?:\/\//i.test(u) ? u : site + (u.startsWith('/') ? u : `/${u}`));
+const ogImage = imageProp ? absolute(imageProp) : seo.og_image ? absolute(seo.og_image) : `${site}/og-cover.jpg`;
+const safeGaId = typeof seo.ga_id === 'string' && /^(G|UA|AW|DC)-[A-Z0-9-]+$/i.test(seo.ga_id.trim()) ? seo.ga_id.trim() : '';
+const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -59,13 +61,13 @@ const jsonLd = {
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image" data-site-content={imageProp ? undefined : 'media.og_image'} content={ogImage} />
   <meta name="theme-color" content="#0158FE" />
   {seo.keywords && <meta name="keywords" content={seo.keywords} />}
   {seo.google_verification && <meta name="google-site-verification" content={seo.google_verification} />}
   {seo.bing_verification && <meta name="msvalidate.01" content={seo.bing_verification} />}
-  {seo.ga_id && <script async src={`https://www.googletagmanager.com/gtag/js?id=${seo.ga_id}`}></script>}
-  {seo.ga_id && <script set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${seo.ga_id}');`} />}
+  {safeGaId && <script async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(safeGaId)}`}></script>}
+  {safeGaId && <script set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(safeGaId)});`} />}
   <link rel="icon" type="image/svg+xml" data-site-href="media.favicon" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,30 +75,31 @@ const jsonLd = {
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap"
   />
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />
   <noscript><style>.reveal, #cta-banner { opacity: 1 !important; transform: none !important; }</style></noscript>
   <script define:vars={{ lpApiBase: LP_API_BASE }}>window.__lpApiBase = lpApiBase;</script>
 </head>
 <body class="bg-white text-slate-900 antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-dark focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white">Skip to main content</a>
   <slot />
   <script>import '../lib/site.ts';</script>
   <script>
     (function () {
       var els = document.querySelectorAll('.reveal');
-      var show = function (el) { el.classList.add('reveal-visible'); };
-      var hide = function (el) { el.classList.remove('reveal-visible'); };
+      var show = function (el: Element) { el.classList.add('reveal-visible'); };
       if (!('IntersectionObserver' in window)) {
         els.forEach(show);
         return;
       }
-      // replay: animasi main lagi setiap section masuk viewport,
-      // reset saat keluar supaya scroll bolak-balik tetap hidup
+      // Reveal sekali saat masuk viewport agar halaman tidak berkedip saat scroll naik-turun
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (e.isIntersecting) { show(e.target); }
-          else { hide(e.target); }
+          if (e.isIntersecting) {
+            show(e.target);
+            io.unobserve(e.target);
+          }
         });
-      }, { threshold: 0.1 });
+      }, { threshold: 0.05 });
       els.forEach(function (el) { io.observe(el); });
     })();
   </script>

@@ -21,15 +21,19 @@ function esc(s: string) {
 export async function GET() {
   const urls = [...STATIC_ROUTES.map((r) => ({ ...r, lastmod: "" }))];
   try {
-    const [b, c] = await Promise.all([
+    const [b, c, cats] = await Promise.all([
       fetch(`${API}/blog?limit=100`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${API}/case-studies?limit=100`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${API}/categories`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     for (const p of (b as any)?.data ?? []) {
       if (p?.slug) urls.push({ path: `/blog/${p.slug}/`, changefreq: "monthly", priority: 0.7, lastmod: String(p.updated_at || p.published_at || "").slice(0, 10) });
     }
     for (const p of (c as any)?.data ?? []) {
-      if (p?.slug) urls.push({ path: `/case-studies/${p.slug}/`, changefreq: "monthly", priority: 0.7, lastmod: "" });
+      if (p?.slug) urls.push({ path: `/case-studies/${p.slug}/`, changefreq: "monthly", priority: 0.7, lastmod: String(p.updated_at || p.created_at || "").slice(0, 10) });
+    }
+    for (const cat of (cats as any)?.data ?? []) {
+      if (cat?.slug) urls.push({ path: `/portfolio/${cat.slug}/`, changefreq: "weekly", priority: 0.6, lastmod: "" });
     }
   } catch { /* fallback: rute statis saja */ }
   const today = new Date().toISOString().slice(0, 10);

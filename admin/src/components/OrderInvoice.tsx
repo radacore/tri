@@ -26,7 +26,7 @@ function briefText(o: Order): { business: string; notes: string } {
 }
 
 function fileName(o: Order, ext: string) {
-  return `Invoice-LP-${o.id.slice(0, 8).toUpperCase()}.${ext}`;
+  return `Invoice-BP-${o.id.slice(0, 8).toUpperCase()}.${ext}`;
 }
 
 function buildPdf(o: Order) {
@@ -47,7 +47,7 @@ function buildPdf(o: Order) {
   doc.text("INVOICE", W - 14, y, { align: "right" });
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text(`#LP-${o.id.slice(0, 8).toUpperCase()}`, W - 14, y + 6, { align: "right" });
+  doc.text(`#BP-${o.id.slice(0, 8).toUpperCase()}`, W - 14, y + 6, { align: "right" });
   y += 14;
   doc.setDrawColor(220);
   doc.line(14, y, W - 14, y);
@@ -190,7 +190,7 @@ export default function OrderInvoice({ order: o }: { order: Order }) {
   return (
     <div className="mt-4 rounded-[16px] ring-1 ring-[#e2eceb]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2eceb] px-4 py-3">
-        <p className="text-sm font-bold text-ink-primary">Invoice #LP-{o.id.slice(0, 8).toUpperCase()}</p>
+        <p className="text-sm font-bold text-ink-primary">Invoice #BP-{o.id.slice(0, 8).toUpperCase()}</p>
         <div className="flex gap-2">
           <button className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs" disabled={busy !== null} onClick={downloadPdf}>
             <FileText className="h-3.5 w-3.5" /> {busy === "pdf" ? "…" : "PDF"}
@@ -208,7 +208,7 @@ export default function OrderInvoice({ order: o }: { order: Order }) {
           </div>
           <div className="text-right">
             <p className="text-lg font-extrabold">INVOICE</p>
-            <p className="tabular text-xs text-slate-500">#LP-{o.id.slice(0, 8).toUpperCase()}</p>
+            <p className="tabular text-xs text-slate-500">#BP-{o.id.slice(0, 8).toUpperCase()}</p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-xs">

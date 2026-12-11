@@ -53,7 +53,11 @@ const gslug = KNOWN_GALLERIES[item.slug ?? slug] ?? '';
 const mockup = gslug ? `/cases/${gslug}-mockup.svg` : (item.mockup || item.hero_image || '');
 const logo = gslug ? `/cases/${gslug}-logo.svg` : (item.logo || '');
 const year = item.year ?? '2026';
-const website = item.website ?? '';
+const rawWebsite = (item.website ?? '').trim();
+const website = /^https?:\/\//i.test(rawWebsite) ? rawWebsite : '';
+const SITE = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
+const absUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : SITE + (u.startsWith('/') ? u : `/${u}`));
+const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
 const deliverables: string[] = Array.isArray(item.deliverables) ? item.deliverables.filter(Boolean) : [];
 const quote = item.testimonial_quote ?? '';
@@ -91,12 +95,12 @@ const SHARE_BTNS = [
 ];
 ---
 <BaseLayout
-  title={client}
+  title={`${client} — BrandingPulse Case Study`}
   description={excerpt}
   image={mockup || undefined}
 >
   <Navbar />
-  <main class="pt-32 pb-20 overflow-x-clip">
+  <main id="main-content" class="pt-32 pb-20 overflow-x-clip">
     <div class="mx-auto max-w-3xl px-5">
       <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
         <a href="/" class="hover:text-primary">Home</a>
@@ -114,13 +118,13 @@ const SHARE_BTNS = [
         <div><dt class="text-xs font-bold uppercase tracking-wider text-slate-400">Year</dt><dd class="mt-1 font-extrabold tabular">{year}</dd></div>
         <div><dt class="text-xs font-bold uppercase tracking-wider text-slate-400">Result</dt><dd class="mt-1 font-extrabold text-primary">{result || '—'}</dd></div>
       </dl>
-      {website && website !== '#' && (
-        <p class="mt-4 text-sm text-slate-500 break-all">Website: <a href={website} target="_blank" rel="noreferrer" class="font-bold text-primary hover:underline break-all">{website}</a></p>
+      {website && (
+        <p class="mt-4 text-sm text-slate-500 break-all">Website: <a href={website} target="_blank" rel="noopener noreferrer" class="font-bold text-primary hover:underline break-all">{website}</a></p>
       )}
     </div>
     {mockup && (
       <div class="mx-auto mt-10 max-w-5xl px-5">
-        <img src={mockup} alt={`${client} brand mockup`} loading="eager" decoding="async" class="w-full object-cover" style="border-radius:20px" />
+        <img src={mockup} alt={`${client} brand mockup`} width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" class="w-full object-cover" style="border-radius:20px" />
       </div>
     )}
 
@@ -215,14 +219,14 @@ const SHARE_BTNS = [
     </div>
   </dialog>
 
-  <script type="application/ld+json" set:html={JSON.stringify({
+  <script type="application/ld+json" set:html={safeJsonLd({
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Article',
         headline: `${client} — brand identity case study`,
         description: excerpt,
-        image: mockup ? [mockup] : undefined,
+        image: mockup ? [absUrl(mockup)] : undefined,
         dateCreated: year,
         genre: service,
         about: { '@type': 'Organization', name: client },
@@ -234,8 +238,8 @@ const SHARE_BTNS = [
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://brandingpulse.co/' },
-          { '@type': 'ListItem', position: 2, name: 'Case studies', item: 'https://brandingpulse.co/case-studies/' },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Case studies', item: `${SITE}/case-studies/` },
           { '@type': 'ListItem', position: 3, name: client },
         ],
       },

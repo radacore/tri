@@ -25,13 +25,10 @@ export default function ImageUploader({
       const r = await uploadFile(file);
       setInfo(r);
       onChange(r.url);
-    } catch (e: any) {
-      // Fallback: local preview when the API is offline
-      setError(
-        `Upload failed (${e?.message ?? "network"}). Using a local preview; the URL is not permanently stored.`
-      );
-      const local = URL.createObjectURL(file);
-      onChange(local);
+    } catch (e: unknown) {
+      // Jangan pernah masukkan blob: URL ke onChange agar URL sementara tidak tersimpan ke DB
+      const msg = e instanceof Error ? e.message : "network error";
+      setError(`Upload failed (${msg}). Please try again.`);
     } finally {
       setBusy(false);
     }
@@ -40,7 +37,7 @@ export default function ImageUploader({
   return (
     <div>
       <div
-        className={`rounded-[20px] border-2 border-dashed p-5 text-center text-sm transition ${
+        className={`cursor-pointer rounded-[20px] border-2 border-dashed p-5 text-center text-sm transition ${
           drag ? "border-brand bg-brand-subtle" : "border-[#cbdcda]"
         }`}
         onDragOver={(e) => {
@@ -64,6 +61,7 @@ export default function ImageUploader({
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void doUpload(f);
+            e.target.value = "";
           }}
         />
         {value ? (
@@ -91,7 +89,20 @@ export default function ImageUploader({
         </p>
       )}
       {value && (
-        <p className="mt-1 break-all text-xs text-ink-secondary">{value}</p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="break-all text-xs text-ink-secondary">{value}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setInfo(null);
+              setError("");
+              onChange("");
+            }}
+            className="shrink-0 text-xs font-semibold text-[#991b1b] hover:underline"
+          >
+            Remove
+          </button>
+        </div>
       )}
       {info && (
         <p className="tabular mt-1 text-xs text-[#065f46]">
@@ -99,7 +110,7 @@ export default function ImageUploader({
           {info.width ? ` · ${info.width}×${info.height} px` : ""}
         </p>
       )}
-      {error && <p className="mt-1 text-xs text-[#92400e]">{error}</p>}
+      {error && <p className="mt-1 text-xs font-medium text-[#991b1b]">{error}</p>}
     </div>
   );
 }

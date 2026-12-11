@@ -241,11 +241,13 @@ body {
   will-change: transform; transform: translateZ(0);
   backface-visibility: hidden;
 }
-.hanging-stage:hover .hanging-track { animation-play-state: paused; }
-/* marquee vertikal mobile — 2 kartu, loop mulus */
+.hanging-stage:hover .hanging-track,
+.hanging-stage:focus-within .hanging-track { animation-play-state: paused; }
+/* marquee vertikal mobile — 2 kartu, loop mulus (class terpisah agar tidak menimpa .v-track Hero) */
 @keyframes v-scroll { to { transform: translateY(-50%); } }
-.v-track { animation: v-scroll 28s linear infinite; will-change: transform; }
-.v-track:hover { animation-play-state: paused; }
+.tst-v-track { animation: v-scroll 28s linear infinite; will-change: transform; }
+.tst-v-track:hover,
+.tst-v-track:focus-within { animation-play-state: paused; }
 .hanger-card {
   transform: rotate(var(--tilt, 0deg));
   transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s ease;
@@ -287,7 +289,7 @@ body {
 
 /* focus ring */
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid rgba(1,88,254,.35);
+  outline: 2px solid rgba(1,88,254,.85);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -295,7 +297,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .tabular { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal, #cta-banner, .marquee-track, .marquee-track-rev, .v-track, .hanging-track, .cta-animated, .star-pop, .badge-pop, .btn-shine::after, .glow-drift, .dot-pulse { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+  .reveal, #cta-banner, .marquee-track, .marquee-track-rev, .v-track, .tst-v-track, .hanging-track, .cta-animated, .star-pop, .badge-pop, .btn-shine::after, .glow-drift, .dot-pulse { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
   #site-nav { animation: none !important; }
   html { scroll-behavior: auto; }
 }

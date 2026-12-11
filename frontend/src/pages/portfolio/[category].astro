@@ -82,5 +82,30 @@ if (categories.length === 0) {
       ))}
     </div>
   </main>
+  <dialog id="pf-lightbox" class="rounded-2xl p-0 backdrop:bg-slate-950/70 max-w-3xl w-[calc(100%-2rem)]">
+    <div class="relative">
+      <img id="pf-lightbox-img" src="" alt="" class="w-full rounded-t-2xl object-cover" />
+      <p id="pf-lightbox-cap" class="p-4 font-bold"></p>
+      <button id="pf-lightbox-close" type="button" aria-label="Close" class="btn-active absolute right-3 top-3 rounded-full bg-dark/80 px-4 py-2 text-sm font-bold text-white">✕</button>
+    </div>
+  </dialog>
   <Footer />
+  <script>
+    (function () {
+      var dialog = document.getElementById('pf-lightbox') as HTMLDialogElement | null;
+      var img = document.getElementById('pf-lightbox-img') as HTMLImageElement | null;
+      var cap = document.getElementById('pf-lightbox-cap');
+      document.querySelectorAll('.pf-item').forEach(function (card) {
+        card.addEventListener('click', function () {
+          if (!dialog || !img || !cap) return;
+          img.src = card.getAttribute('data-full') || '';
+          img.alt = card.getAttribute('data-title') || '';
+          cap.textContent = card.getAttribute('data-title') || '';
+          dialog.showModal();
+        });
+      });
+      document.getElementById('pf-lightbox-close')?.addEventListener('click', function () { dialog?.close(); });
+      dialog?.addEventListener('click', function (ev) { if (ev.target === dialog) dialog?.close(); });
+    })();
+  </script>
 </BaseLayout>

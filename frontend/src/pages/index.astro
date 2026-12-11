@@ -24,7 +24,7 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
 ---
 <BaseLayout>
   <Navbar />
-  <main>
+  <main id="main-content">
     <!-- 01 / HERO -->
     <Hero />
     <!-- 02 / CLIENT LOGOS -->
@@ -65,7 +65,7 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <div id="faq" class="reveal"><FAQ /></div>
     <!-- 11 / CTA -->
     <CTABanner />
-    <!-- 12 / FOOTER -->
-    <Footer />
   </main>
+  <!-- 12 / FOOTER -->
+  <Footer />
 </BaseLayout>

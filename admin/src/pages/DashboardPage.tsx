@@ -85,13 +85,7 @@ const STATUS_COLORS = ["#cde9a7", "#a9e4de", "#f8c0c8", "#c3d2fc", "#e2eceb"];
 export default function DashboardPage() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["dashboard"],
-    queryFn: async (): Promise<DashboardStats> => {
-      try {
-        return await get<DashboardStats>("/admin/dashboard");
-      } catch {
-        return EMPTY;
-      }
-    },
+    queryFn: () => get<DashboardStats>("/admin/dashboard"),
   });
   const s = data ?? EMPTY;
 

@@ -30,8 +30,10 @@ function paidChip(status: string) {
 }
 
 function waNumber(raw?: string | null) {
-  const d = String(raw ?? "").replace(/\D/g, "");
-  if (!d) return "";
+  const s = String(raw ?? "").trim();
+  if (!s || s.includes("@")) return "";
+  const d = s.replace(/\D/g, "");
+  if (d.length < 7) return "";
   if (d.startsWith("62")) return d;
   if (d.startsWith("0")) return "62" + d.slice(1);
   return d;
@@ -143,14 +145,14 @@ export default function BoardPage() {
       {isLoading ? (
         <p className="text-sm text-ink-secondary">Loading board…</p>
       ) : (
-        <div className="flex gap-3 pb-4 xl:gap-4">
+        <div className="flex gap-3 overflow-x-auto pb-4 xl:gap-4">
           {cols.map((c) => (
             <section
               key={c.k}
               onDragOver={(e) => { e.preventDefault(); setDragOver(c.k); }}
               onDragLeave={() => setDragOver(null)}
               onDrop={(e) => onDropCard(e, c.k)}
-              className={`min-w-0 flex-1 rounded-[20px] p-4 transition ${dragOver === c.k ? "bg-brand-subtle ring-2 ring-brand" : "bg-surface-muted"}`}
+              className={`min-w-[230px] flex-1 rounded-[20px] p-4 transition ${dragOver === c.k ? "bg-brand-subtle ring-2 ring-brand" : "bg-surface-muted"}`}
             >
               <header className="px-1 pb-2">
                 <p className="flex items-center justify-between text-sm font-extrabold text-ink-primary">

@@ -8,20 +8,33 @@ interface ApiPost { slug: string; title: string; content?: string; thumbnail_url
 const { ok, items } = await fetchList<ApiPost>('/blog?limit=24');
 const posts = ok ? items : [];
 const demoPosts = !ok && DEMO_CONTENT ? FALLBACK_POSTS : [];
+const plainExcerpt = (html?: string) =>
+  String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+const fmtDate = (iso?: string) => (iso ? String(iso).slice(0, 10) : '');
 ---
-<BaseLayout title="Blog — BrandingPulse">
+<BaseLayout title="Blog — BrandingPulse" description="Practical branding, logo design, and visual identity guides for startup founders.">
   <Navbar />
-  <main class="mx-auto max-w-content px-5 pt-32 pb-20">
+  <main id="main-content" class="mx-auto max-w-content px-5 pt-32 pb-20">
     <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Blog</p>
     <h1 class="mt-2 text-4xl font-extrabold tracking-tight" data-site="pages.blog_title">Branding advice for founders</h1>
     <div id="blog-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {demoPosts.map((p) => (
+      {posts.map((p) => (
         <a href={`/blog/${p.slug}`} class="block overflow-hidden bg-white ring-1 ring-slate-900/10 hover:shadow-xl transition hover:-translate-y-1" style="border-radius:20px">
-          <img src={p.cover} alt={p.title} loading="lazy" class="aspect-[16/9] w-full object-cover" />
+          {p.thumbnail_url && <img src={p.thumbnail_url} alt={p.title} width="800" height="450" loading="lazy" class="aspect-[16/9] w-full object-cover" />}
           <div class="p-5">
-            <p class="text-xs text-slate-400 font-semibold">{p.date}</p>
+            <p class="text-xs text-slate-500 font-semibold">{fmtDate(p.published_at || p.created_at)}{p.category ? ` · ${p.category}` : ''}</p>
             <h2 class="mt-1 font-extrabold leading-snug">{p.title}</h2>
-            <p class="mt-1 text-sm text-slate-500">{p.excerpt}</p>
+            <p class="mt-1 text-sm text-slate-600">{plainExcerpt(p.content)}</p>
+          </div>
+        </a>
+      ))}
+      {posts.length === 0 && demoPosts.map((p) => (
+        <a href={`/blog/${p.slug}`} class="block overflow-hidden bg-white ring-1 ring-slate-900/10 hover:shadow-xl transition hover:-translate-y-1" style="border-radius:20px">
+          <img src={p.cover} alt={p.title} width="800" height="450" loading="lazy" class="aspect-[16/9] w-full object-cover" />
+          <div class="p-5">
+            <p class="text-xs text-slate-500 font-semibold">{p.date}</p>
+            <h2 class="mt-1 font-extrabold leading-snug">{p.title}</h2>
+            <p class="mt-1 text-sm text-slate-600">{p.excerpt}</p>
           </div>
         </a>
       ))}

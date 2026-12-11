@@ -10,14 +10,21 @@ import (
 	"golang.org/x/net/html"
 )
 
-// Elemen SVG yang diizinkan (presentasi + struktur dasar, tanpa script/style).
+// Elemen SVG yang diizinkan (kunci lowercase agar cocok dengan html.Parse).
 var svgTags = map[string]bool{
 	"svg": true, "g": true, "defs": true, "title": true, "desc": true,
 	"rect": true, "circle": true, "ellipse": true, "line": true,
 	"polyline": true, "polygon": true, "path": true, "text": true,
-	"tspan": true, "use": true, "image": true, "clipPath": true,
-	"mask": true, "pattern": true, "linearGradient": true,
-	"radialGradient": true, "stop": true,
+	"tspan": true, "use": true, "image": true, "clippath": true,
+	"mask": true, "pattern": true, "lineargradient": true,
+	"radialgradient": true, "stop": true,
+}
+
+// Pemetaan nama tag SVG camelCase agar output XML tetap valid.
+var svgCanonicalTags = map[string]string{
+	"clippath":       "clipPath",
+	"lineargradient": "linearGradient",
+	"radialgradient": "radialGradient",
 }
 
 // Elemen HTML konten yang diizinkan (output TipTap + format dasar).
@@ -33,41 +40,62 @@ var htmlTags = map[string]bool{
 	"span": true, "div": true,
 }
 
-// Atribut presentasi/struktur yang aman (tanpa satupun on*).
+// Atribut presentasi/struktur yang aman (kunci lowercase, tanpa satupun on*).
 var safeAttrs = map[string]bool{
+	"xmlns": true,
 	"x": true, "y": true, "width": true, "height": true, "rx": true, "ry": true,
 	"cx": true, "cy": true, "r": true, "x1": true, "y1": true, "x2": true, "y2": true,
-	"d": true, "points": true, "fill": true, "stroke": true, "stroke-width": true,
+	"d": true, "points": true, "fill": true, "fill-rule": true, "clip-rule": true,
+	"clip-path": true, "mask": true,
+	"stroke": true, "stroke-width": true,
 	"stroke-linecap": true, "stroke-linejoin": true, "stroke-dasharray": true,
 	"stroke-dashoffset": true, "opacity": true, "fill-opacity": true, "stroke-opacity": true,
 	"font-size": true, "font-weight": true, "font-family": true, "text-anchor": true,
-	"transform": true, "viewBox": true, "preserveAspectRatio": true,
+	"transform": true, "viewbox": true, "preserveaspectratio": true,
+	"gradientunits": true, "gradienttransform": true, "patternunits": true,
+	"clippathunits": true, "maskunits": true, "spreadmethod": true,
 	"offset": true, "stop-color": true, "stop-opacity": true,
 	"alt": true, "title": true, "class": true, "id": true,
 	"href": true, "src": true, "colspan": true, "rowspan": true,
 	"target": true, "rel": true,
 }
 
-func safeURL(v, attr string) bool {
+var svgCanonicalAttrs = map[string]string{
+	"viewbox":             "viewBox",
+	"preserveaspectratio": "preserveAspectRatio",
+	"gradientunits":       "gradientUnits",
+	"gradienttransform":   "gradientTransform",
+	"patternunits":        "patternUnits",
+	"clippathunits":       "clipPathUnits",
+	"maskunits":           "maskUnits",
+	"spreadmethod":        "spreadMethod",
+}
+
+func safeURL(v, attr, tag string) bool {
 	v = strings.TrimSpace(strings.ToLower(v))
 	if v == "" {
 		return true
 	}
-	if strings.HasPrefix(v, "javascript:") || strings.HasPrefix(v, "data:text/html") ||
-		strings.HasPrefix(v, "vbscript:") {
+	// Tolak URL protocol-relative (//evil.com) dan skema berbahaya sejak awal
+	if strings.HasPrefix(v, "//") || strings.HasPrefix(v, "javascript:") ||
+		strings.HasPrefix(v, "data:") || strings.HasPrefix(v, "vbscript:") ||
+		strings.HasPrefix(v, "blob:") {
 		return false
+	}
+	// <use> di SVG hanya boleh mereferensikan fragmen dalam dokumen yang sama (#id)
+	if tag == "use" {
+		return strings.HasPrefix(v, "#")
 	}
 	if attr == "href" {
 		return strings.HasPrefix(v, "http://") || strings.HasPrefix(v, "https://") ||
 			strings.HasPrefix(v, "mailto:") || strings.HasPrefix(v, "#") || strings.HasPrefix(v, "/")
 	}
-	// src: izinkan http(s), blob (upload fresh), dan path relatif/uploads
+	// src: hanya izinkan http(s) dan path relatif yang aman (tanpa skema lain)
 	return strings.HasPrefix(v, "http://") || strings.HasPrefix(v, "https://") ||
-		strings.HasPrefix(v, "blob:") || strings.HasPrefix(v, "/") ||
-		(!strings.Contains(v, ":") && !strings.HasPrefix(v, "//"))
+		strings.HasPrefix(v, "/") || !strings.Contains(v, ":")
 }
 
-func cleanAttr(tag string, a html.Attribute) (html.Attribute, bool) {
+func cleanAttr(tag string, a html.Attribute, isSVG bool) (html.Attribute, bool) {
 	k := strings.ToLower(a.Key)
 	if strings.HasPrefix(k, "on") {
 		return a, false
@@ -79,20 +107,24 @@ func cleanAttr(tag string, a html.Attribute) (html.Attribute, bool) {
 	if !safeAttrs[k] {
 		return a, false
 	}
+	if k == "xmlns" && (!isSVG || strings.TrimSpace(a.Val) != "http://www.w3.org/2000/svg") {
+		return a, false
+	}
 	if k == "href" || k == "src" {
-		if !safeURL(a.Val, k) {
+		if !safeURL(a.Val, k, tag) {
 			return a, false
 		}
-		if k == "href" && (strings.HasPrefix(strings.ToLower(strings.TrimSpace(a.Val)), "http://") ||
-			strings.HasPrefix(strings.ToLower(strings.TrimSpace(a.Val)), "https://")) {
-			// rel aman ditambah saat render? biarkan atribut asli; caller boleh tambah rel.
-			_ = tag
+	}
+	outKey := k
+	if isSVG {
+		if canon, ok := svgCanonicalAttrs[k]; ok {
+			outKey = canon
 		}
 	}
-	return html.Attribute{Namespace: "", Key: k, Val: a.Val}, true
+	return html.Attribute{Namespace: "", Key: outKey, Val: a.Val}, true
 }
 
-func sanitizeChildren(n *html.Node, allowed map[string]bool) {
+func sanitizeChildren(n *html.Node, allowed map[string]bool, isSVG bool) {
 	for c := n.FirstChild; c != nil; {
 		next := c.NextSibling
 		switch c.Type {
@@ -104,10 +136,10 @@ func sanitizeChildren(n *html.Node, allowed map[string]bool) {
 			tag := strings.ToLower(c.Data)
 			if !allowed[tag] {
 				// ganti elemen terlarang dengan anak-anaknya (unwrap),
-				// kecuali script/style yang dibuang beserta isinya
+				// kecuali elemen eksekusi/embed yang dibuang beserta isinya
 				if tag == "script" || tag == "style" || tag == "iframe" ||
 					tag == "object" || tag == "embed" || tag == "foreignobject" ||
-					tag == "link" || tag == "meta" {
+					tag == "link" || tag == "meta" || tag == "template" || tag == "noscript" {
 					n.RemoveChild(c)
 				} else {
 					var first *html.Node
@@ -128,14 +160,44 @@ func sanitizeChildren(n *html.Node, allowed map[string]bool) {
 				}
 				break
 			}
+			if isSVG {
+				if canon, ok := svgCanonicalTags[tag]; ok {
+					c.Data = canon
+				}
+			}
 			attrs := []html.Attribute{}
+			hasTargetBlank := false
+			hasRel := false
 			for _, a := range c.Attr {
-				if na, ok := cleanAttr(tag, a); ok {
+				if na, ok := cleanAttr(tag, a, isSVG); ok {
+					if na.Key == "target" && strings.EqualFold(strings.TrimSpace(na.Val), "_blank") {
+						hasTargetBlank = true
+					}
+					if na.Key == "rel" {
+						hasRel = true
+					}
 					attrs = append(attrs, na)
 				}
 			}
+			if tag == "a" && hasTargetBlank {
+				if !hasRel {
+					attrs = append(attrs, html.Attribute{Key: "rel", Val: "noopener noreferrer"})
+				} else {
+					for i := range attrs {
+						if attrs[i].Key == "rel" {
+							low := strings.ToLower(attrs[i].Val)
+							if !strings.Contains(low, "noopener") {
+								attrs[i].Val = strings.TrimSpace(attrs[i].Val + " noopener")
+							}
+							if !strings.Contains(low, "noreferrer") {
+								attrs[i].Val = strings.TrimSpace(attrs[i].Val + " noreferrer")
+							}
+						}
+					}
+				}
+			}
 			c.Attr = attrs
-			sanitizeNode(c, allowed)
+			sanitizeNode(c, allowed, isSVG)
 		default:
 			// doctype/PI/directive: buang
 			n.RemoveChild(c)
@@ -144,17 +206,17 @@ func sanitizeChildren(n *html.Node, allowed map[string]bool) {
 	}
 }
 
-func sanitizeNode(n *html.Node, allowed map[string]bool) {
-	sanitizeChildren(n, allowed)
+func sanitizeNode(n *html.Node, allowed map[string]bool, isSVG bool) {
+	sanitizeChildren(n, allowed, isSVG)
 }
 
-// SanitizeSVG membersihkan markup SVG upload.
+// SanitizeSVG membersihkan markup SVG upload dan menjaga atribut/tag XML penting.
 func SanitizeSVG(input string) string {
 	doc, err := html.Parse(strings.NewReader(input))
 	if err != nil {
 		return ""
 	}
-	sanitizeNode(doc, svgTags)
+	sanitizeNode(doc, svgTags, true)
 	// ambil elemen <svg> pertama agar output tetap satu dokumen SVG
 	var out strings.Builder
 	var find func(*html.Node) *html.Node
@@ -170,6 +232,16 @@ func SanitizeSVG(input string) string {
 		return nil
 	}
 	if svg := find(doc); svg != nil {
+		hasXMLNS := false
+		for _, a := range svg.Attr {
+			if a.Key == "xmlns" {
+				hasXMLNS = true
+				break
+			}
+		}
+		if !hasXMLNS {
+			svg.Attr = append([]html.Attribute{{Key: "xmlns", Val: "http://www.w3.org/2000/svg"}}, svg.Attr...)
+		}
 		_ = html.Render(&out, svg)
 		return out.String()
 	}
@@ -203,7 +275,7 @@ func SanitizeHTML(input string) string {
 	if body == nil {
 		return ""
 	}
-	sanitizeChildren(body, htmlTags)
+	sanitizeChildren(body, htmlTags, false)
 	var b strings.Builder
 	for c := body.FirstChild; c != nil; c = c.NextSibling {
 		_ = html.Render(&b, c)

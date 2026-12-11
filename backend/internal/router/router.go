@@ -1,8 +1,10 @@
 package router
 
 import (
+	"context"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -15,7 +17,18 @@ import (
 
 func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.Logger, middleware.Recoverer, middleware.RealIP)
+	// Jangan pasang middleware.RealIP secara global: RealIP menimpa r.RemoteAddr
+	// dari header True-Client-IP/X-Real-IP/X-Forwarded-For tanpa verifikasi proxy,
+	// yang memungkinkan bypass rate limit. IP klien dibaca aman di middleware.RateLimit.
+	r.Use(middleware.Logger, middleware.Recoverer)
+	r.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("X-Frame-Options", "DENY")
+			w.Header().Set("Referrer-Policy", "no-referrer")
+			next.ServeHTTP(w, r)
+		})
+	})
 	origins := append([]string{}, cfg.AllowedOrigins...)
 	seen := map[string]bool{}
 	for _, o := range origins {
@@ -34,7 +47,16 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 
 	r.Get("/api/v1/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"data":{"ok":true}}`))
+		if pool != nil {
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+			defer cancel()
+			if err := pool.Ping(ctx); err != nil {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = w.Write([]byte(`{"error":"database unavailable"}`))
+				return
+			}
+		}
+		_, _ = w.Write([]byte(`{"data":{"ok":true}}`))
 	})
 
 	// Serve uploaded files (M1, H1): hanya ekstensi gambar + header anti-XSS.
@@ -118,7 +140,7 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 			r.Delete("/admin/categories/{id}", handlers.AdminDeleteCategory(pool))
 			// Upload + settings
 			r.Post("/admin/upload", handlers.UploadFile(cfg))
-			r.Post("/admin/change-password", handlers.ChangePassword(pool, cfg))
+			r.With(mw.RateLimitLogin).Post("/admin/change-password", handlers.ChangePassword(pool, cfg))
 			r.Get("/admin/settings", handlers.GetSettings(pool))
 			r.Put("/admin/settings/{key}", handlers.UpdateSetting(pool))
 		})

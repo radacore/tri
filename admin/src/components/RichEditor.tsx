@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { uploadFile } from "../api/client";
 import { Figure, FigureImage, FigureCaption } from "./figureNodes";
+import { toast } from "./Layout";
+import { isSafeHref } from "../lib/sanitize";
 
 function insertFigure(editor: any, src: string) {
   editor
@@ -71,6 +73,8 @@ export default function RichEditor({
               const r = await uploadFile(f);
               insertFigure(ed, r.url);
             }
+          } catch (e: unknown) {
+            toast(`Image upload failed: ${e instanceof Error ? e.message : "error"}`);
           } finally {
             setUploading(false);
           }
@@ -104,6 +108,8 @@ export default function RichEditor({
     try {
       const r = await uploadFile(f);
       insertFigure(editor, r.url);
+    } catch (e: unknown) {
+      toast(`Image upload failed: ${e instanceof Error ? e.message : "error"}`);
     } finally {
       setUploading(false);
     }
@@ -116,10 +122,18 @@ export default function RichEditor({
 
   const setLink = () => {
     const prev = editor.getAttributes("link").href ?? "";
-    const url = window.prompt("Link URL:", prev || "https://");
+    const url = window.prompt("Link URL (https://, http://, mailto:, or /):", prev || "https://");
     if (url === null) return;
-    if (url === "") editor.chain().focus().unsetLink().run();
-    else editor.chain().focus().setLink({ href: url }).run();
+    const trimmed = url.trim();
+    if (trimmed === "") {
+      editor.chain().focus().unsetLink().run();
+      return;
+    }
+    if (!isSafeHref(trimmed)) {
+      toast("Invalid link URL (use https://, http://, mailto:, or /)");
+      return;
+    }
+    editor.chain().focus().setLink({ href: trimmed }).run();
   };
 
   return (

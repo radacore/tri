@@ -114,6 +114,11 @@ func AdminCreateTestimonial(pool *pgxpool.Pool) http.HandlerFunc {
 		rating := int16(5)
 		if b.Rating != nil {
 			rating = *b.Rating
+			if rating < 1 {
+				rating = 1
+			} else if rating > 5 {
+				rating = 5
+			}
 		}
 		feat, pub := false, true
 		if b.Featured != nil {
@@ -140,12 +145,21 @@ func AdminUpdateTestimonial(pool *pgxpool.Pool) http.HandlerFunc {
 		if !decodeJSON(w, r, &b) {
 			return
 		}
+		if rv, ok := b["rating"]; ok {
+			if rf, ok := rv.(float64); ok {
+				if rf < 1 {
+					b["rating"] = 1
+				} else if rf > 5 {
+					b["rating"] = 5
+				}
+			}
+		}
 		allowed := map[string]string{
 			"name": "name", "position": "position", "company": "company",
 			"photo_url": "photo_url", "quote": "quote", "rating": "rating",
 			"featured": "featured", "published": "published",
 		}
-		if err := genericUpdate(w, r, pool, "testimonials", id, b, allowed, nil); err != nil {
+		if err := genericUpdateNoTS(w, r, pool, "testimonials", id, b, allowed); err != nil {
 			return
 		}
 		ok(w, map[string]any{"id": id})

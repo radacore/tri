@@ -33,7 +33,27 @@ function escHtml(s: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isSafeHref(v: string): boolean {
+  const s = v.trim().toLowerCase();
+  if (!s || s.startsWith("//")) return false;
+  return (
+    s.startsWith("https://") ||
+    s.startsWith("http://") ||
+    s.startsWith("mailto:") ||
+    s.startsWith("tel:") ||
+    s.startsWith("/") ||
+    s.startsWith("#")
+  );
+}
+
+function isSafeSrc(v: string): boolean {
+  const s = v.trim().toLowerCase();
+  if (!s || s.startsWith("//")) return false;
+  return s.startsWith("https://") || s.startsWith("http://") || s.startsWith("/");
 }
 
 export function applySite(s: Settings) {
@@ -51,8 +71,8 @@ export function applySite(s: Settings) {
   });
   document.querySelectorAll("[data-site-href]").forEach((el) => {
     const v = get(s, el.getAttribute("data-site-href") || "");
-    if (typeof v === "string" && v !== "")
-      el.setAttribute("href", v);
+    if (typeof v === "string" && isSafeHref(v))
+      el.setAttribute("href", v.trim());
   });
   // tampil/sembunyi elemen (toggle sosmed footer); default tampil bila key belum ada
   document.querySelectorAll("[data-site-show]").forEach((el) => {
@@ -68,8 +88,8 @@ export function applySite(s: Settings) {
   // <form action> (mailto tujuan)
   document.querySelectorAll("[data-site-form]").forEach((el) => {
     const v = get(s, el.getAttribute("data-site-form") || "");
-    if (typeof v === "string" && v !== "")
-      el.setAttribute("action", v);
+    if (typeof v === "string" && isSafeHref(v))
+      el.setAttribute("action", v.trim());
   });
   document.querySelectorAll("meta[data-site-content]").forEach((el) => {
     const v = get(s, el.getAttribute("data-site-content") || "");
@@ -79,7 +99,7 @@ export function applySite(s: Settings) {
   document.querySelectorAll<HTMLImageElement>("[data-site-src]").forEach(
     (el) => {
       const v = get(s, el.getAttribute("data-site-src") || "");
-      if (typeof v === "string" && v !== "") el.src = v;
+      if (typeof v === "string" && isSafeSrc(v)) el.src = v.trim();
     }
   );
   // daftar fitur pricing: render ulang penuh agar tambah/kurang baris ikut
@@ -137,7 +157,7 @@ export function applySite(s: Settings) {
   // ada di dalam gambar) -> teks disembunyikan dan logo diberi lebar.
   const LOCKUP_MIN_RATIO = 1.5;
   const logo = get(s, "media.logo_url");
-  if (typeof logo === "string" && logo !== "") {
+  if (typeof logo === "string" && isSafeSrc(logo)) {
     document.querySelectorAll<HTMLElement>("[data-site-logo]").forEach((slot) => {
       if (slot.querySelector("img")) return;
       const img = new Image();

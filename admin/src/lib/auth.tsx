@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { post } from "../api/client";
 
 const TOKEN_KEY = "brandingpulse_token";
@@ -39,6 +40,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
   const [token, setToken] = useState<string | null>(() =>
     typeof localStorage !== "undefined"
       ? localStorage.getItem(TOKEN_KEY)
@@ -61,7 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
-  }, []);
+    qc.clear();
+  }, [qc]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {

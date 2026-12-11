@@ -13,6 +13,11 @@ ExecStart=/opt/brandingpulse/current/api
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/brandingpulse/uploads
+LimitNOFILE=65536
 
 [Install]
 WantedBy=multi-user.target

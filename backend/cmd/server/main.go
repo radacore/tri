@@ -44,7 +44,14 @@ func main() {
 		})
 	}
 
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: h}
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           h,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
 	go func() {
 		log.Printf("API listening on :%s (uploads: %s)", cfg.Port, cfg.UploadDir)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {

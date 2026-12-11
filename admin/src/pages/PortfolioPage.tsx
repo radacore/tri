@@ -81,19 +81,23 @@ export default function PortfolioPage() {
 
   const move = async (id: string, dir: 1 | -1) => {
     const idx = items.findIndex((i) => i.id === id);
-    const other = items[idx + dir];
+    const otherIdx = idx + dir;
+    const other = items[otherIdx];
     if (!other) return;
     try {
       const cur = items[idx];
-      await put(`/admin/portfolio/${cur.id}`, {
-        sort_order: (other.sort_order ?? 0),
-      });
-      await put(`/admin/portfolio/${other.id}`, {
-        sort_order: (cur.sort_order ?? 0),
-      });
+      let curOrder = cur.sort_order ?? idx;
+      let otherOrder = other.sort_order ?? otherIdx;
+      // Bila kedua sort_order sama (mis. default 0), gunakan indeks posisi agar benar-benar bertukar
+      if (curOrder === otherOrder) {
+        curOrder = idx;
+        otherOrder = otherIdx;
+      }
+      await put(`/admin/portfolio/${cur.id}`, { sort_order: otherOrder });
+      await put(`/admin/portfolio/${other.id}`, { sort_order: curOrder });
       void qc.invalidateQueries({ queryKey: ["portfolio"] });
-    } catch (e: any) {
-      toast(`Reorder failed: ${e?.message ?? "API offline?"}`);
+    } catch (e: unknown) {
+      toast(`Reorder failed: ${e instanceof Error ? e.message : "API offline?"}`);
     }
   };
 

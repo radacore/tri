@@ -40,11 +40,26 @@ func newLimiterStore() *limiterStore {
 	return s
 }
 
+const maxVisitors = 10000
+
 func (s *limiterStore) get(ip string, perMin, burst int) *rate.Limiter {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v, ok := s.visitors[ip]
 	if !ok {
+		if len(s.visitors) >= maxVisitors {
+			// Bersihkan entri lama dulu agar memori tidak tumbuh tak terbatas
+			now := time.Now()
+			for k, item := range s.visitors {
+				if now.Sub(item.lastSeen) > 2*time.Minute {
+					delete(s.visitors, k)
+				}
+			}
+			// Bila masih penuh (serangan IP flood), batasi pakai bucket sementara tanpa simpan
+			if len(s.visitors) >= maxVisitors {
+				return rate.NewLimiter(rate.Every(time.Minute/time.Duration(perMin)), 1)
+			}
+		}
 		lim := rate.NewLimiter(rate.Every(time.Minute/time.Duration(perMin)), burst)
 		v = &visitor{limiter: lim, lastSeen: time.Now()}
 		s.visitors[ip] = v
@@ -61,8 +76,12 @@ func clientIP(r *http.Request) string {
 	// dan melewati rate limit login.
 	if os.Getenv("TRUST_PROXY_HEADERS") == "1" {
 		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-			first := strings.TrimSpace(strings.Split(fwd, ",")[0])
-			if ip := net.ParseIP(first); ip != nil {
+			// Ambil entri paling kanan yang ditulis oleh reverse proxy tepercaya
+			// (nginx menyetel X-Forwarded-For = $remote_addr, jadi hanya 1 entri;
+			// jika multi-hop, entri kanan adalah yang terdekat dengan proxy kita).
+			parts := strings.Split(fwd, ",")
+			candidate := strings.TrimSpace(parts[len(parts)-1])
+			if ip := net.ParseIP(candidate); ip != nil {
 				return ip.String()
 			}
 		}

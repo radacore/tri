@@ -27,7 +27,7 @@ const columns = [0, 1, 2].map((c) => {
   return slice.length > 0 ? slice.concat(slice) : [];
 });
 ---
-<section class="reveal reveal-stagger relative overflow-hidden pt-32 pb-12 sm:pt-44">
+<section class="relative overflow-hidden pt-32 pb-12 sm:pt-44">
   <div class="relative mx-auto max-w-content px-5">
     <div class="grid items-center gap-10 lg:grid-cols-2">
       <div>
@@ -50,7 +50,7 @@ const columns = [0, 1, 2].map((c) => {
             <div class={`overflow-hidden ${ci === 2 ? 'hidden sm:block' : ''}`}>
               <div class={`v-track ${ci % 2 === 0 ? 'v-track-up' : 'v-track-down'}`} data-site-collage={ci}>
                 {col.map((src, k) => (
-                  <img src={src} alt="" width="400" height="350" loading={k === 0 && ci === 0 ? 'eager' : 'lazy'} decoding="async" class="w-full rounded-2xl object-cover ring-1 ring-slate-900/10" style="border-radius:16px" />
+                  <img src={src} alt="" width="400" height="350" loading={k === 0 && ci === 0 ? 'eager' : 'lazy'} fetchpriority={k === 0 && ci === 0 ? 'high' : undefined} decoding="async" class="w-full rounded-2xl object-cover ring-1 ring-slate-900/10" style="border-radius:16px" />
                 ))}
               </div>
             </div>

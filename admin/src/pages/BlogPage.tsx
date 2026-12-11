@@ -14,15 +14,11 @@ import { toast } from "../components/Layout";
 export default function BlogPage() {
   const qc = useQueryClient();
   const { dialog, ask } = useConfirm();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["blog"],
     queryFn: async (): Promise<BlogPost[]> => {
-      try {
-        const r = await get<BlogPost[] | { items: BlogPost[] }>("/admin/blog");
-        return Array.isArray(r) ? r : (r.items ?? []);
-      } catch {
-        return [];
-      }
+      const r = await get<BlogPost[] | { items: BlogPost[] }>("/admin/blog");
+      return Array.isArray(r) ? r : (r.items ?? []);
     },
   });
   const items = data ?? [];
@@ -44,6 +40,11 @@ export default function BlogPage() {
           <Plus className="h-4 w-4" /> New Article
         </Link>
       </div>
+      {isError && (
+        <p className="rounded-[16px] bg-[#fee2e2] px-4 py-3 text-sm text-[#991b1b]">
+          Failed to load articles. Please refresh or check API status.
+        </p>
+      )}
           <DataTable<BlogPost>
             title="All Articles"
             loading={isLoading}
@@ -53,7 +54,7 @@ export default function BlogPage() {
             columns={[
               { key: "title", label: "Title", sortable: true, render: (r) => <span className="font-semibold">{r.title}</span> },
               { key: "category", label: "Category" },
-              { key: "published", label: "Status", render: (r) => <Badge status={r.published ? "completed" : "pending"} /> },
+              { key: "published", label: "Status", render: (r) => <Badge status={r.published ? "published" : "draft"} /> },
               { key: "published_at", label: "Publish At", render: (r) => <span className="tabular text-xs text-ink-secondary">{(r.published_at ?? "").slice(0, 16).replace("T", " ") || "—"}</span> },
               { key: "actions", label: "Actions", render: (r) => (
                 <div className="flex gap-1.5">

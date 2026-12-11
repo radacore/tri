@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
@@ -12,15 +12,28 @@ const schema = z.object({
 type Form = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isAuthed } = useAuth();
   const nav = useNavigate();
+  const loc = useLocation();
+  const from = (loc.state as { from?: string } | null)?.from || "/";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const { register, handleSubmit, formState } = useForm<Form>();
+  const { register, handleSubmit, setError: setFieldError, clearErrors, formState } = useForm<Form>();
+
+  if (isAuthed) {
+    return <Navigate to={from} replace />;
+  }
 
   const onSubmit = async (v: Form) => {
+    clearErrors();
     const parsed = schema.safeParse(v);
     if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (field === "email" || field === "password") {
+          setFieldError(field, { message: issue.message });
+        }
+      }
       setError(parsed.error.issues[0]?.message ?? "Validation failed");
       return;
     }
@@ -28,9 +41,9 @@ export default function LoginPage() {
     setError("");
     try {
       await login(parsed.data.email, parsed.data.password);
-      nav("/", { replace: true });
-    } catch (e: any) {
-      const msg = String(e?.message ?? "Login failed");
+      nav(from, { replace: true });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Login failed";
       setError(
         /429/.test(msg)
           ? "Too many attempts. Please wait a moment (rate-limited)."

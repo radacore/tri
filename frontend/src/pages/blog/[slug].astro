@@ -5,6 +5,9 @@ import Footer from '../../components/Footer.astro';
 import { DEMO_CONTENT, FALLBACK_POSTS, fetchList } from '../../lib/api';
 
 const API = import.meta.env.PUBLIC_API_URL ?? '/api/v1';
+const SITE = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
+const absUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : SITE + (u.startsWith('/') ? u : `/${u}`));
+const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
 export async function getStaticPaths() {
   // Hanya artikel yang ada di admin; contoh hanya bila PUBLIC_DEMO_CONTENT=1.
@@ -39,7 +42,8 @@ function plain(html: unknown) {
     .trim();
 }
 const desc = plain(post?.content).slice(0, 160) || fb.excerpt;
-const date = fmtDate(post?.published_at || post?.created_at || fb.date || '');
+const rawIsoDate = String(post?.published_at || post?.created_at || fb.date || '').slice(0, 10);
+const date = fmtDate(rawIsoDate);
 const body = post?.content || '';
 
 const SHARE_BTNS = [
@@ -52,17 +56,20 @@ const SHARE_BTNS = [
 ---
 <BaseLayout title={`${title} — BrandingPulse Blog`} description={desc} image={cover}>
   <Navbar />
-  <main class="mx-auto max-w-3xl px-5 pt-32 pb-20">
-    {cover && <img id="post-cover" src={cover} alt={title} class="w-full object-cover" style="border-radius:16px" />}
+  <main id="main-content" data-slug={String(slug)} data-has-body={body ? '1' : '0'} class="mx-auto max-w-3xl px-5 pt-32 pb-20">
+    {cover && <img id="post-cover" src={cover} alt={title} width="1200" height="675" class="w-full object-cover" style="border-radius:16px" />}
     <h1 id="post-title" class="mt-6 text-4xl font-extrabold tracking-tight">{post?.title || fb.title}</h1>
     <div class="mt-4">
-      <p class="text-sm text-slate-500">Written by <span class="font-semibold text-slate-700">Admin</span> on <span id="post-date">{date}</span></p>
+      <p class="text-sm text-slate-500">Written by <span class="font-semibold text-slate-700">BrandingPulse</span> on <span id="post-date">{date}</span></p>
     </div>
     <hr class="my-6 border-slate-200" />
-    <div id="post-body" class="post-body text-slate-700 leading-relaxed [&_h1]:text-3xl [&_h1]:font-extrabold [&_h1]:mt-8 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-6 [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-slate-200 [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:rounded-2xl [&_img]:my-6 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_pre]:rounded-2xl [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-5 [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre_code]:bg-transparent">
-      <p class="text-lg">{fb.excerpt}</p>
-      <p class="mt-4">Good branding is a growth lever, not decoration. A clear, memorable mark raises perceived value, builds trust in seconds, and compounds across every touchpoint — your site, packaging, ads, and pitch deck. If your current logo was a placeholder, this is the cheapest high-ROI upgrade on your roadmap.</p>
-    </div>
+    {body ? (
+      <div id="post-body" class="post-body text-slate-700 leading-relaxed [&_h1]:text-3xl [&_h1]:font-extrabold [&_h1]:mt-8 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-6 [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-slate-200 [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:rounded-2xl [&_img]:my-6 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_pre]:rounded-2xl [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-5 [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre_code]:bg-transparent" set:html={body} />
+    ) : (
+      <div id="post-body" class="post-body text-slate-700 leading-relaxed [&_h1]:text-3xl [&_h1]:font-extrabold [&_h1]:mt-8 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-6 [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-slate-200 [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:rounded-2xl [&_img]:my-6 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_pre]:rounded-2xl [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-5 [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre_code]:bg-transparent">
+        {fb.excerpt && <p class="text-lg">{fb.excerpt}</p>}
+      </div>
+    )}
     <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200" style="border-radius:20px">
       <p class="text-sm font-extrabold">Share this article</p>
       <div class="flex items-center gap-2">
@@ -73,59 +80,64 @@ const SHARE_BTNS = [
     </div>
     <a href="/order?plan=professional" class="btn-active mt-8 inline-block rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary-hover">Get my logo — from $49</a>
   </main>
-  <script type="application/ld+json" set:html={JSON.stringify({
+  <script type="application/ld+json" set:html={safeJsonLd({
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'BlogPosting',
         headline: post?.title || fb.title,
         description: desc,
-        image: cover ? [cover] : undefined,
-        datePublished: date || undefined,
+        image: cover ? [absUrl(cover)] : undefined,
+        datePublished: rawIsoDate || undefined,
         author: { '@type': 'Organization', name: 'BrandingPulse' },
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://brandingpulse.co/' },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://brandingpulse.co/blog/' },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog/` },
           { '@type': 'ListItem', position: 3, name: post?.title || fb.title },
         ],
       },
     ],
   })} />
   <Footer />
-  <script define:vars={{ slug, md: body }}>
+  <script>
     import { sanitizeHtml } from '../../lib/sanitize-html';
     (function () {
-      function render(htmlText) {
+      var main = document.getElementById('main-content');
+      var slug = main?.getAttribute('data-slug') || '';
+      var hasBody = main?.getAttribute('data-has-body') === '1';
+
+      function render(htmlText: string) {
         try {
           var el = document.getElementById('post-body');
           if (el && htmlText) el.innerHTML = sanitizeHtml(htmlText);
-        } catch (e) {}
+        } catch {}
       }
-      function fmt(iso) {
+      function fmt(iso: string) {
         var d = String(iso || '').slice(0, 10).split('-');
         return d.length === 3 ? d[2] + '/' + d[1] + '/' + d[0] : String(iso || '');
       }
       // Tombol share (delegasi — berlaku untuk SSR + hasil hidrasi).
       document.addEventListener('click', function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('[data-share]') : null;
+        var target = e.target as Element | null;
+        var b = target && target.closest ? target.closest('[data-share]') : null;
         if (!b) return;
-        var type = b.getAttribute('data-share');
+        var type = b.getAttribute('data-share') || '';
         var url = location.href, text = document.title;
         var enc = encodeURIComponent;
         if (type === 'copy') {
           var done = function () {
-            var old = b.innerHTML;
-            b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
-            setTimeout(function () { b.innerHTML = old; }, 1500);
+            var old = b!.innerHTML;
+            b!.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+            setTimeout(function () { b!.innerHTML = old; }, 1500);
           };
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(done);
           else done();
           return;
         }
-        var links = {
+        var links: Record<string, string> = {
           x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url),
           facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url),
           linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url),
@@ -133,42 +145,29 @@ const SHARE_BTNS = [
         };
         if (links[type]) window.open(links[type], '_blank', 'noopener,width=600,height=540');
       });
-      if (md) { render(md); return; }
+
+      if (hasBody || !slug) return;
       // SSR tanpa API (build offline): ambil langsung dari API saat online.
-      var base = (window.__lpApiBase || '/api/v1');
-      function esc(s) {
-        return String(s ?? '').replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
-      }
+      var base = ((window as any).__lpApiBase || '/api/v1');
       fetch(base + '/blog/' + encodeURIComponent(slug), { cache: 'no-store' }).then(function (r) {
         return r.ok ? r.json() : null;
       }).then(function (j) {
         var p = (j && (j.data || j)) || null;
         if (!p) return;
         if (p.title) {
-          document.getElementById('post-title').textContent = p.title;
+          var titleEl = document.getElementById('post-title');
+          if (titleEl) titleEl.textContent = p.title;
           document.title = p.title + ' — BrandingPulse Blog';
         }
         if (p.published_at || p.created_at) {
-          document.getElementById('post-date').textContent = fmt(p.published_at || p.created_at);
+          var dateEl = document.getElementById('post-date');
+          if (dateEl) dateEl.textContent = fmt(p.published_at || p.created_at);
         }
         if (p.thumbnail_url) {
-          var img = document.getElementById('post-cover');
+          var img = document.getElementById('post-cover') as HTMLImageElement | null;
           if (img) { img.src = p.thumbnail_url; img.alt = p.title || ''; }
         }
-        var text = String(p.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-        var meta = document.querySelector('meta[name="description"]');
-        if (meta && text) meta.setAttribute('content', text.slice(0, 160));
-        if (p.thumbnail_url) {
-          var abs = p.thumbnail_url.indexOf('http') === 0 ? p.thumbnail_url : location.origin + p.thumbnail_url;
-          var og = document.querySelector('meta[property="og:image"]');
-          var tw = document.querySelector('meta[name="twitter:image"]');
-          if (og) og.setAttribute('content', abs);
-          if (tw) tw.setAttribute('content', abs);
-        }
         if (p.content) render(p.content);
-        else if (text) document.getElementById('post-body').innerHTML = '<p class="text-lg">' + esc(text) + '</p>';
       }).catch(function () {});
     })();
   </script>

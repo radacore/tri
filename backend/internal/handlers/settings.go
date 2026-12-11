@@ -3,6 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"regexp"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,6 +14,8 @@ import (
 	"brandingpulse/backend/internal/config"
 	mw "brandingpulse/backend/internal/middleware"
 )
+
+var gaIDRe = regexp.MustCompile(`^(G|UA|AW|DC)-[A-Za-z0-9-]+$`)
 
 // GetSettings returns all site_settings (admin).
 func GetSettings(pool *pgxpool.Pool) http.HandlerFunc {
@@ -114,6 +119,19 @@ func UpdateSetting(pool *pgxpool.Pool) http.HandlerFunc {
 				v = inner
 			}
 		}
+		// Validasi seo.ga_id agar tidak menyisipkan JS berbahaya ke layout publik.
+		if key == "seo" {
+			if m, ok := v.(map[string]any); ok {
+				if rawGA, exists := m["ga_id"]; exists {
+					ga := strings.TrimSpace(strVal(rawGA))
+					if ga != "" && !gaIDRe.MatchString(ga) {
+						fail(w, http.StatusBadRequest, "invalid ga_id format (expected e.g. G-XXXXXXXXXX)")
+						return
+					}
+					m["ga_id"] = ga
+				}
+			}
+		}
 		// Array tidak pernah di-merge: jsonb `||` menggabungkan array sehingga
 		// setiap save menambah duplikat. Array selalu menimpa penuh.
 		if _, isArray := v.([]any); isArray {
@@ -141,40 +159,57 @@ func UpdateSetting(pool *pgxpool.Pool) http.HandlerFunc {
 }
 
 // ChangePassword mengganti password admin yang sedang login (bcrypt cost 12).
-// Bila admin berasal dari env (ADMIN_PASSWORD_HASH) dan belum ada baris DB,
-// barisnya dibuat agar perubahan benar-benar tersimpan.
+// Memverifikasi current_password terhadap hash di DB atau ADMIN_PASSWORD_HASH.
 func ChangePassword(pool *pgxpool.Pool, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Password string `json:"password"`
+			CurrentPassword string `json:"current_password"`
+			Password        string `json:"password"`
 		}
 		if !decodeJSON(w, r, &body) {
 			return
 		}
-		if len(body.Password) < 8 || len(body.Password) > 128 {
-			fail(w, http.StatusBadRequest, "password must be 8-128 characters")
+		if body.CurrentPassword == "" {
+			fail(w, http.StatusBadRequest, "current_password is required")
+			return
+		}
+		// bcrypt membatasi panjang input 72 byte
+		if len(body.Password) < 8 || len(body.Password) > 72 {
+			fail(w, http.StatusBadRequest, "password must be 8-72 characters")
 			return
 		}
 		email := mw.EmailFromContext(r.Context())
 		if email == "" {
-			email = cfg.AdminEmail
+			fail(w, http.StatusUnauthorized, "unauthorized")
+			return
+		}
+		ctx := r.Context()
+		_, currentHash, _, _, found := findUser(ctx, pool, email)
+		if !found && email == cfg.AdminEmail {
+			currentHash = cfg.AdminPasswordHash
+			if currentHash == "" {
+				currentHash = os.Getenv("ADMIN_PASSWORD_HASH")
+			}
+			found = currentHash != ""
+		}
+		if !found || bcrypt.CompareHashAndPassword([]byte(currentHash), []byte(body.CurrentPassword)) != nil {
+			fail(w, http.StatusUnauthorized, "current password is incorrect")
+			return
 		}
 		hash, err := bcrypt.GenerateFromPassword([]byte(body.Password), 12)
 		if err != nil {
 			fail(w, http.StatusInternalServerError, "failed to hash password")
 			return
 		}
-		tag, err := pool.Exec(r.Context(), `UPDATE users SET password=$1 WHERE email=$2`, string(hash), email)
-		if err != nil {
+		if _, err := pool.Exec(ctx, `INSERT INTO users (email, password, name, role) VALUES ($1,$2,'Admin','admin') ON CONFLICT (email) DO UPDATE SET password=EXCLUDED.password`, email, string(hash)); err != nil {
 			failErr(w, r, http.StatusInternalServerError, "update failed", err)
 			return
 		}
-		if tag.RowsAffected() == 0 {
-			if _, err := pool.Exec(r.Context(), `INSERT INTO users (email, password, name, role) VALUES ($1,$2,'Admin','admin')`, email, string(hash)); err != nil {
-				failErr(w, r, http.StatusInternalServerError, "update failed", err)
-				return
-			}
-		}
 		ok(w, map[string]any{"updated": true})
 	}
+}
+
+func strVal(v any) string {
+	s, _ := v.(string)
+	return s
 }

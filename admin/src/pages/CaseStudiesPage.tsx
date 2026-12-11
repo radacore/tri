@@ -14,15 +14,11 @@ import { toast } from "../components/Layout";
 export default function CaseStudiesPage() {
   const qc = useQueryClient();
   const { dialog, ask } = useConfirm();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["case-studies"],
     queryFn: async (): Promise<CaseStudy[]> => {
-      try {
-        const r = await get<CaseStudy[] | { items: CaseStudy[] }>("/admin/case-studies");
-        return Array.isArray(r) ? r : (r.items ?? []);
-      } catch {
-        return [];
-      }
+      const r = await get<CaseStudy[] | { items: CaseStudy[] }>("/admin/case-studies");
+      return Array.isArray(r) ? r : (r.items ?? []);
     },
   });
   const items = data ?? [];
@@ -44,6 +40,11 @@ export default function CaseStudiesPage() {
           <Plus className="h-4 w-4" /> Add Case Study
         </Link>
       </div>
+      {isError && (
+        <p className="rounded-[16px] bg-[#fee2e2] px-4 py-3 text-sm text-[#991b1b]">
+          Failed to load case studies. Please refresh or check API status.
+        </p>
+      )}
           <DataTable<CaseStudy>
             title="All Case Studies"
             loading={isLoading}
@@ -54,7 +55,7 @@ export default function CaseStudiesPage() {
               { key: "title", label: "Title", sortable: true, render: (r) => <span className="font-semibold">{r.title}</span> },
               { key: "slug", label: "Slug", render: (r) => <span className="font-mono text-xs text-ink-secondary">{r.slug}</span> },
               { key: "industry", label: "Industry" },
-              { key: "published", label: "Status", render: (r) => <Badge status={r.published ? "completed" : "pending"} /> },
+              { key: "published", label: "Status", render: (r) => <Badge status={r.published ? "published" : "draft"} /> },
               { key: "actions", label: "Actions", render: (r) => (
                 <div className="flex gap-1.5">
                   <Link aria-label="Edit" to={`/case-studies/${r.id}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e2eceb] text-ink-secondary transition hover:bg-surface-hover hover:text-ink-primary"><Pencil className="h-3.5 w-3.5" /></Link>

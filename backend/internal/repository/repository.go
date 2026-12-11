@@ -50,7 +50,7 @@ func GetDashboardStats(ctx context.Context, pool *pgxpool.Pool) (DashboardStats,
 	if err := pool.QueryRow(ctx, `SELECT COUNT(*) FROM orders`).Scan(&s.TotalOrders); err != nil {
 		return s, nil, err
 	}
-	if err := pool.QueryRow(ctx, `SELECT COALESCE(SUM(amount),0) FROM orders WHERE status='paid'`).Scan(&s.RevenueCents); err != nil {
+	if err := pool.QueryRow(ctx, `SELECT COALESCE(SUM(amount),0) FROM orders WHERE status IN ('paid','in_progress','revision','completed','delivered')`).Scan(&s.RevenueCents); err != nil {
 		return s, nil, err
 	}
 	if err := pool.QueryRow(ctx, `SELECT COUNT(*) FROM orders WHERE status='pending'`).Scan(&s.PendingCount); err != nil {
