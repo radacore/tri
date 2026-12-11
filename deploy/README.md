@@ -40,17 +40,24 @@ certbot --nginx -d brandingpulse.co -d www.brandingpulse.co -d dev.brandingpulse
 # Cloudflare SSL → Full (strict)
 ```
 
-## 5. Rilis harian (hemat: lewati yang tak berubah)
+## 5. Rilis harian (manual via `deploy.sh`; GitHub Actions hanya menjalankan `ci.yml`)
 ```bash
 SERVER=root@IP_VPS ./deploy/deploy.sh dev                 # penuh
 SERVER=root@IP_VPS ./deploy/deploy.sh dev --only=api       # backend saja
 SERVER=root@IP_VPS ./deploy/deploy.sh dev --only=web       # landing+admin saja
 SERVER=root@IP_VPS ./deploy/deploy.sh dev --skip-db        # tanpa migrasi+seed
 ```
-Build backend/landing/admin jalan paralel + satu koneksi SSH dipakai ulang.
+Fitur otomatis di `deploy/deploy.sh`:
+- Build backend/landing/admin paralel + satu koneksi SSH (`ControlMaster`), dengan `.env` lokal dikecualikan dari arsip upload.
+- Backup `pg_dump` otomatis ke `$BASE/backups/` sebelum migrasi (menyimpan 7 backup terbaru).
+- Retensi rilis otomatis di `$BASE/releases/` (menyimpan 5 rilis terbaru).
+- Verifikasi `/api/v1/health` wajib mengembalikan `"ok":true` (deploy gagal jika health check gagal), dan `--rollback` memvalidasi folder rilis sebelum memindahkan symlink.
+- `nginx-prod.conf` menyertakan `client_max_body_size 12m`, redirect kanonikal `www` → apex, header keamanan lengkap pada `/uploads/`, serta cache `immutable` untuk `/_astro/` dan `/admin/assets/`.
+
 Pra-penerbangan migrasi (opsional): set `PREFLIGHT_DB_URL` ke database scratch
 superuser lokal, mis. `postgres://postgres@localhost:5432/postgres?sslmode=disable`.
 Tanpa variabel itu langkah tersebut dilewati.
+
 Opsional: purge cache Cloudflare otomatis — isi `~/.brandingpulse-deploy`:
 ```bash
 CF_API_TOKEN=token_dengan_izin_Cache_Purge
@@ -58,8 +65,8 @@ CF_ZONE_ID=id_zone_brandingpulse_co
 ```
 ```bash
 SERVER=root@IP_VPS ./deploy/deploy.sh dev              # ujung main -> dev
-git tag v1.0.0 && git push origin v1.0.0
-SERVER=root@IP_VPS ./deploy/deploy.sh prod v1.0.0       # tag -> prod
+git tag v1.0.4 && git push origin v1.0.4
+SERVER=root@IP_VPS ./deploy/deploy.sh prod v1.0.4       # tag -> prod
 SERVER=root@IP_VPS ./deploy/deploy.sh prod --rollback 20250101-120000
 ```
 
