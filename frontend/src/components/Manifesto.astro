@@ -1,43 +1,84 @@
 ---
-// Manifesto: kata "fine." dicoret seperti editor saat di-scroll, stiker
-// "forgettable" muncul, lalu paragraf menyala kata demi kata.
+// Manifesto: satu layar yang ditahan selama scroll, diceritakan dalam 4 adegan.
+// 1. "fine." diberi garis bergelombang seperti salah ketik
+// 2. komentar editor muncul, kursor menghapus "fine." dan mengetik "the same."
+// 3. lautan logo abu-abu yang mirip muncul, lalu satu menyala oranye: "Yours."
+// 4. paragraf penutup menyala kata demi kata
+import { MARKS } from '../lib/brandmarks';
+
+const KINDS = ['ring', 'orbit', 'grid', 'leaf', 'wave', 'sun', 'bolt', 'arches', 'mono', 'sprout', 'ring', 'grid', 'orbit', 'leaf'];
+// posisi (%, %) mengelilingi teks di tengah
+const POS: [number, number][] = [[7, 14], [21, 6], [79, 6], [93, 14], [3, 40], [15, 28], [85, 28], [97, 42], [6, 70], [18, 84], [34, 93], [66, 93], [82, 84], [94, 70]];
+const tiles = POS.map(([x, y], i) => ({ x, y, d: (i % 5) * 0.18, svg: `<svg viewBox="0 0 44 44" aria-hidden="true">${MARKS[KINDS[i]]('#b8b4ad')}</svg>` }));
+const STAR = `<svg viewBox="0 0 44 44" aria-hidden="true">${MARKS.spark('#ffffff')}</svg>`;
+const FULL = "Most startup logos look fine. Be honest: they all look the same. Same gets scrolled past. We design marks with a reason behind every curve, built to stand out on day one and still work in year ten.";
 ---
-<section class="mani" id="mani" aria-label="Manifesto">
-  <div class="pin"><div class="inner">
-    <p class="m1">Most startup logos look <span class="edit"><span class="w">fine.</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 6C20 2 40 9 60 5s30-3 40 1" /></svg><span class="sticker" aria-hidden="true">forgettable</span></span></p>
-    <p class="m2" id="m2">Fine doesn't get remembered, shared or trusted. We design the other kind: marks with a reason behind every curve, built to work on day one and in year ten.</p>
-  </div></div>
+<section class="mf" id="mani" aria-label={FULL}>
+  <div class="mf-pin">
+    <div class="mf-sea" aria-hidden="true">
+      {tiles.map((t) => (
+        <span class="mf-t" style={`--x:${t.x}%;--y:${t.y}%;--d:${t.d}`} set:html={t.svg} />
+      ))}
+      <span class="mf-t mf-you" style="--x:85%;--y:52%;--d:.3"><Fragment set:html={STAR} /><b>Yours.</b></span>
+    </div>
+
+    <div class="mf-c" aria-hidden="true">
+      <div class="mf-hw"><p class="mf-h">Most startup logos<br />look <span class="mf-w"><span class="mf-txt" id="mf-txt">fine.</span><span class="mf-caret"></span><svg class="mf-wave" viewBox="0 0 120 10" preserveAspectRatio="none"><path pathLength="1" d="M0 5q5-5 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0" /></svg></span></p>
+      <div class="mf-note" id="mf-note"><span class="av">BP</span><span><b>BrandingPulse</b> Be honest: they all look the same.</span></div></div>
+      <p class="mf-p" id="mf-p">Same gets scrolled past. We design marks with a reason behind every curve, built to stand out on day one and still work in year ten.</p>
+    </div>
+  </div>
 </section>
+
 <script>
   (function () {
     const sec = document.getElementById('mani');
-    const m2 = document.getElementById('m2');
-    if (!sec || !m2) return;
-    const strike = sec.querySelector<SVGPathElement>('.edit path')!;
-    const sticker = sec.querySelector<HTMLElement>('.sticker')!;
-    const fine = sec.querySelector<HTMLElement>('.edit .w')!;
-    const text = m2.textContent || '';
-    m2.setAttribute('aria-label', text.trim());
-    m2.innerHTML = text.trim().split(/\s+/).map((w) => `<span class="wd" aria-hidden="true">${w.replace(/</g, '&lt;')}</span>`).join(' ');
-    const words = [...m2.querySelectorAll('.wd')];
+    if (!sec) return;
+    const txt = document.getElementById('mf-txt')!, note = document.getElementById('mf-note')!, para = document.getElementById('mf-p')!;
+    const wave = sec.querySelector<SVGPathElement>('.mf-wave path')!;
+    const word = sec.querySelector<HTMLElement>('.mf-w')!;
+    const sea = sec.querySelector<HTMLElement>('.mf-sea')!;
+    const you = sec.querySelector<HTMLElement>('.mf-you')!;
+    const A = 'fine.', B = 'the same.';
+    para.innerHTML = (para.textContent || '').trim().split(/\s+/).map((w) => `<span class="wd">${w.replace(/</g, '&lt;')}</span>`).join(' ');
+    const words = [...para.querySelectorAll<HTMLElement>('.wd')];
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      strike.style.strokeDashoffset = '0'; sticker.style.transform = 'translateX(-50%) rotate(-6deg) scale(1)';
-      words.forEach((w) => w.classList.add('on')); return;
-    }
-    let last = -1, ticking = false;
+    const ease = (v: number) => 1 - Math.pow(1 - v, 3);
+
+    const render = (p: number) => {
+      // 1. garis bergelombang (salah ketik)
+      const a = clamp(p / 0.12);
+      // 2. hapus "fine." lalu ketik "the same."
+      const del = clamp((p - 0.17) / 0.08), typ = clamp((p - 0.27) / 0.12);
+      let s: string;
+      if (typ > 0) s = B.slice(0, Math.round(typ * B.length));
+      else s = A.slice(0, Math.round((1 - del) * A.length));
+      if (txt.textContent !== s) txt.textContent = s;
+      word.classList.toggle('typing', del > 0 && typ < 1);
+      word.classList.toggle('fixed', typ >= 1);
+      wave.style.strokeDashoffset = String(1 - a);
+      wave.parentElement!.style.opacity = String(del > 0 ? 0 : 1);
+      const n = clamp((p - 0.12) / 0.06) * (1 - clamp((p - 0.5) / 0.08));
+      note.style.opacity = String(n);
+      note.style.transform = `translate(-50%, ${(1 - n) * 10}px) scale(${0.96 + n * 0.04})`;
+      // 3. lautan logo yang sama, lalu satu menonjol
+      const c = clamp((p - 0.4) / 0.14), h = clamp((p - 0.56) / 0.12);
+      sea.style.setProperty('--c', ease(c).toFixed(3));
+      sea.style.setProperty('--h', ease(h).toFixed(3));
+      you.classList.toggle('lit', h > 0.5);
+      // 4. paragraf kata demi kata, judul naik sedikit
+      const w = clamp((p - 0.66) / 0.26);
+      sec.style.setProperty('--lift', ease(clamp((p - 0.6) / 0.12)).toFixed(3));
+      const k = Math.round(w * words.length);
+      words.forEach((el, i) => el.classList.toggle('on', i < k));
+    };
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { sec.classList.add('still'); render(1); return; }
+    let ticking = false;
     const run = () => {
       ticking = false;
       const r = sec.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - innerHeight));
-      if (Math.abs(p - last) < 0.0005) return; last = p;
-      const a = clamp(p / 0.3), b = clamp((p - 0.28) / 0.14), c = clamp((p - 0.42) / 0.5);
-      strike.style.strokeDashoffset = String(1 - a);
-      fine.style.opacity = String(1 - 0.65 * a);
-      const pop = b < 1 ? b * (1 + 0.25 * Math.sin(b * Math.PI)) : 1;
-      sticker.style.transform = `translateX(-50%) rotate(${-6 + 4 * (1 - b)}deg) scale(${pop})`;
-      const n = Math.round(c * words.length);
-      words.forEach((w, k) => w.classList.toggle('on', k < n));
+      render(clamp(-r.top / (r.height - innerHeight)));
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
     addEventListener('resize', run);
