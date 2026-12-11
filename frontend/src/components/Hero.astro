@@ -1,5 +1,11 @@
 ---
 import { API, DEMO_CONTENT } from '../lib/api';
+import { loadTestimonials } from '../lib/testimonials';
+
+// Label rating di atas judul: rata-rata dan jumlah review dari admin
+const revs = await loadTestimonials(API).catch(() => []);
+const revN = revs.length;
+const revAvg = revN ? (revs.reduce((a, t) => a + (Number(t.rating) || 5), 0) / revN).toFixed(1) : '5.0';
 
 // Kartu melayang hanya berisi gambar milik sendiri, diisi dari admin
 // (Website Identity → Hero collage). Tanpa gambar, deretan kartu tidak dirender
@@ -21,11 +27,11 @@ const cards = collage.slice(0, 10);
 ---
 <section class="rd-hero rd-hero-pano" aria-labelledby="hero-title">
   <div class="rd-wrap rd-hero-c">
-    <a class="rd-rating-pill" href="/#testimonials"><span class="pl" aria-hidden="true"><svg viewBox="0 0 28 12"><path d="M1 6h7l2-4 3 8 2.5-5 1.5 1h10"/></svg></span><span data-site="hero.rating">Logo &amp; brand identity studio</span></a>
+    <a class="rd-rating-pill" id="hero-rate" href="/#testimonials" hidden={revN === 0}><span class="st" aria-hidden="true">★★★★★</span><b id="hero-avg">{revAvg}</b><span class="sep" aria-hidden="true"></span><span>Rated by <span id="hero-rn">{revN}</span> founders</span></a>
     <h1 id="hero-title">
       <span data-site="hero.t1">Give your brand</span>
       <span class="acc" data-site="hero.t2">a pulse.</span>
-      <span class="t3"><span data-site="hero.t3"></span><em data-site="hero.t4"></em></span>
+      <span class="t3"><span data-site="hero.t3">Alive and unforgettable.</span><em data-site="hero.t4"></em></span>
     </h1>
   </div>
   <div class="rd-pano" id="floats" aria-hidden="true" hidden={cards.length === 0}>
@@ -34,7 +40,7 @@ const cards = collage.slice(0, 10);
     ))}
   </div>
   <div class="rd-wrap rd-hero-c rd-hero-low">
-    <p class="lead" data-site="hero.sub">Logo and brand identity for founders, designed by hand and delivered in days, not months. From $150.</p>
+    <p class="lead" data-site="hero.sub">We design logos and brand identities for founders who want to look established from day one. Every concept is drawn by hand by a senior designer, delivered in days instead of months, with every source file yours to keep. Packages start at $150.</p>
     <div class="ctas">
       <a href="/#pricing" class="rd-btn rd-btn-ink"><span data-site="hero.cta1">View pricing from $150</span> <span class="ar" aria-hidden="true">→</span></a>
       <a href="/#portfolio" class="rd-btn rd-btn-line" data-site="hero.cta2">See our work</a>
@@ -49,6 +55,15 @@ const cards = collage.slice(0, 10);
 
 <script>
   import { loadSite } from '../lib/site';
+  import { loadTestimonials } from '../lib/testimonials';
+  // Perbarui rating dari review terbaru di admin tanpa rebuild
+  loadTestimonials(window.__lpApiBase || '/api/v1').then((l) => {
+    const pill = document.getElementById('hero-rate');
+    if (!pill || !l.length) return;
+    document.getElementById('hero-avg')!.textContent = (l.reduce((a, t) => a + (Number(t.rating) || 5), 0) / l.length).toFixed(1);
+    document.getElementById('hero-rn')!.textContent = String(l.length);
+    pill.hidden = false;
+  }).catch(() => {});
   // Panorama melengkung (gaya galeri): kartu berjalan pelan ke kanan di atas
   // dinding cekung 3D. Makin ke tepi, kartu makin dekat, besar dan menghadap
   // ke tengah. Berhenti saat hero tak terlihat atau kursor di atasnya.

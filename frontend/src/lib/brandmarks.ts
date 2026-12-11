@@ -5,7 +5,7 @@ export type Brand = {
   primary: string; on: string; paper: string; ink: string; stage: string;
 };
 export const SANS = "'Instrument Sans',sans-serif";
-export const SERIF = "'Plus Jakarta Sans',sans-serif"; // font judul situs
+export const SERIF = "'Satoshi',sans-serif"; // font judul situs
 export const MARKS: Record<string, (c: string) => string> = {
   wave: (c) => `<path d="M4 30c6-8 12-8 18 0s12 8 18 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M4 18c6-8 12-8 18 0s12 8 18 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".5"/>`,
   sun: (c) => `<circle cx="22" cy="24" r="11" fill="${c}"/><path d="M2 29h40" stroke="${c}" stroke-width="4"/><path d="M6 35h32M12 41h20" stroke="${c}" stroke-width="3" opacity=".6"/>`,

@@ -1,0 +1,72 @@
+---
+// "Inside Brand Identity": isi paket termahal ditunjukkan sebagai satu brand
+// contoh (Halden) yang utuh di setiap kotak, jadi terlihat seperti satu
+// identitas lengkap, bukan kumpulan gambar acak. Semua digambar sebagai SVG.
+import { MOCKS, MARKS, logo, type Brand } from '../lib/brandmarks';
+
+const H: Brand = { name: 'Halden', mark: 'sprout', weight: 600, ls: -0.8, primary: '#1f3d2c', on: '#ecf3e4', paper: '#fbfaf5', ink: '#1f3d2c', stage: '#eef0e8' };
+const ACC = '#e9784a';
+
+// 01 tiga arah konsep
+const concepts = [
+  { b: { ...H, mark: 'sprout' }, bg: H.primary, fg: H.on, label: 'A · Growth' },
+  { b: { ...H, mark: 'arches', weight: 700, upper: true, ls: 1.5 }, bg: '#f3ede2', fg: H.primary, label: 'B · Heritage' },
+  { b: { ...H, mark: 'orbit' }, bg: ACC, fg: '#fff8f0', label: 'C · Energy' },
+].map((c) => `<figure class="cc" style="background:${c.bg}">${logo(c.b, 'stack', c.fg, c.fg, 'aria-hidden="true"')}<figcaption style="color:${c.fg}">${c.label}</figcaption></figure>`).join('');
+
+// 02 panduan brand: dua halaman buku
+const guide = `<svg viewBox="0 0 400 260" aria-hidden="true"><rect width="400" height="260" fill="${H.stage}"/>
+<g transform="translate(40 30)"><rect width="320" height="200" rx="6" fill="#fff"/><path d="M160 0v200" stroke="#000" stroke-opacity=".08"/>
+<text x="18" y="30" font-family="'Instrument Sans',sans-serif" font-size="9" fill="${H.ink}" opacity=".5" letter-spacing="1.5">03 · COLOR</text>
+${[H.primary, '#4f7a5c', ACC, '#f3ede2'].map((c, i) => `<rect x="${18 + i * 34}" y="48" width="28" height="86" rx="3" fill="${c}"/>`).join('')}
+<text x="18" y="160" font-family="'Instrument Sans',sans-serif" font-size="8" fill="${H.ink}" opacity=".55">Forest · Moss · Ember · Linen</text>
+<text x="178" y="30" font-family="'Instrument Sans',sans-serif" font-size="9" fill="${H.ink}" opacity=".5" letter-spacing="1.5">04 · TYPE</text>
+<text x="176" y="104" font-family="'Satoshi',sans-serif" font-weight="700" font-size="64" fill="${H.ink}">Aa</text>
+<rect x="178" y="130" width="120" height="5" rx="2.5" fill="${H.ink}" opacity=".16"/><rect x="178" y="142" width="96" height="5" rx="2.5" fill="${H.ink}" opacity=".16"/><rect x="178" y="154" width="108" height="5" rx="2.5" fill="${H.ink}" opacity=".16"/></g></svg>`;
+
+// 07 pola brand dari tanda logo
+let pat = '';
+for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) pat += `<g transform="translate(${x * 48 + (y % 2) * 24 - 10} ${y * 54 - 6}) scale(.8)" opacity="${(x + y) % 3 === 0 ? 1 : 0.35}">${MARKS.sprout((x + y) % 4 === 0 ? ACC : H.on)}</g>`;
+const pattern = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="260" fill="${H.primary}"/>${pat}</svg>`;
+
+// 08 file sumber
+const FILES = [['AI', '#ff9a00'], ['SVG', '#4f7a5c'], ['PDF', '#e5484d'], ['PNG', '#3b82f6'], ['EPS', '#8b5cf6']];
+
+const TILES = [
+  { n: '01', t: 'Three concept directions', d: 'Three distinct routes to choose from, each with its own reasoning.', cls: 'w2', html: `<div class="concepts">${concepts}</div>` },
+  { n: '02', t: 'Brand guidelines', d: 'A clear rulebook for color, type and logo use, so your brand stays consistent.', cls: '', html: guide },
+  { n: '03', t: 'Stationery design', d: 'Business cards and letterhead, ready for print.', cls: '', html: MOCKS.card(H) },
+  { n: '04', t: 'Social media kit', d: 'Profile, post and story templates in your style.', cls: '', html: MOCKS.social(H) },
+  { n: '05', t: '10 to 15 mockups', d: 'See your brand on packaging, signage and screens before launch.', cls: '', html: `<div class="mk3"><div>${MOCKS.cup(H)}</div><div>${MOCKS.sign(H)}</div><div>${MOCKS.app(H)}</div></div>` },
+  { n: '06', t: 'Brand pattern', d: 'A signature pattern built from your mark, for backgrounds and packaging.', cls: '', html: pattern },
+  { n: '07', t: 'Every source file', d: 'Editable vectors and ready-to-use exports. Yours to keep, forever.', cls: 'w2 wide', html: `<div class="files">${FILES.map(([e, c], i) => `<span style="--c:${c};--i:${i}"><b>.${e}</b></span>`).join('')}</div>` },
+];
+const EXTRA = ['Unlimited revisions', 'Brand color palette', 'Font selection', 'Presentation file'];
+---
+<section id="inside" class="rd-sec ins" aria-labelledby="ins-title">
+  <div class="rd-wrap rd-head">
+    <p class="rd-kicker">Inside Brand Identity</p>
+    <h2 id="ins-title">One package. <em>Your whole brand.</em></h2>
+    <p class="rd-sub">Here is everything you receive with Logo &amp; Brand Identity, shown on one sample brand so you can see how the pieces work together.</p>
+  </div>
+  <div class="rd-wrap ins-grid">
+    {TILES.map((t) => (
+      <article class={`ins-tile ${t.cls}`}>
+        <div class="ins-art"><Fragment set:html={t.html} /></div>
+        <div class="ins-txt"><span class="n">{t.n}</span><h3>{t.t}</h3><p>{t.d}</p></div>
+      </article>
+    ))}
+  </div>
+  <div class="rd-wrap">
+    <div class="ins-bar">
+      <div class="ins-plus">
+        <span class="lbl">Also included</span>
+        <ul>{EXTRA.map((e) => <li>{e}</li>)}</ul>
+      </div>
+      <div class="ins-buy">
+        <div><span class="p" data-site-price="pricing.tiers.2.price_cents">$572</span><span class="d" data-site="pricing.tiers.2.delivery">Delivered in 2–3 weeks</span></div>
+        <a class="rd-btn rd-btn-cta" href="/order?plan=premium">Choose Brand Identity <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>

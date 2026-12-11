@@ -9,8 +9,9 @@ import PortfolioGrid from '../components/PortfolioGrid.astro';
 import Process from '../components/Process.astro';
 import Designers from '../components/Designers.astro';
 import Studio from '../components/Studio.astro';
-import PulseDivider from '../components/PulseDivider.astro';
 import Compare from '../components/Compare.astro';
+import WorkReel from '../components/WorkReel.astro';
+import Inside from '../components/Inside.astro';
 import PricingTable from '../components/PricingTable.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import FAQ from '../components/FAQ.astro';
@@ -34,6 +35,7 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <Hero />
     <!-- 02 / CLIENT LOGOS -->
     <ClientLogos />
+    <WorkReel />
     <!-- 03 / CASE STUDIES -->
     {cases.length > 0 && (
     <section id="case-studies" class="reveal mx-auto max-w-content px-5 py-16 sm:py-20">
@@ -53,7 +55,6 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     )}
     <!-- 05 / PORTFOLIO -->
     <PortfolioGrid />
-    <PulseDivider />
     <!-- 05b / MANIFESTO -->
     <Manifesto />
     <!-- 06 / PROCESS (how it works) + DESIGNERS -->
@@ -62,12 +63,11 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <!-- 06b / STUDIO + COMPARE -->
     <Studio />
     <Compare />
-    <PulseDivider />
+    <Inside />
     <!-- 07 / PRICING -->
     <div id="pricing" class="reveal"><PricingTable /></div>
     <!-- 08 / TESTIMONIALS -->
     <TestimonialCard />
-    <PulseDivider />
     <!-- 10 / FAQ -->
     <div id="faq" class="reveal"><FAQ /></div>
     <!-- 11 / CTA -->
