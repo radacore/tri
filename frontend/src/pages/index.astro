@@ -9,6 +9,7 @@ import PortfolioGrid from '../components/PortfolioGrid.astro';
 import Process from '../components/Process.astro';
 import Designers from '../components/Designers.astro';
 import Studio from '../components/Studio.astro';
+import PulseDivider from '../components/PulseDivider.astro';
 import Compare from '../components/Compare.astro';
 import PricingTable from '../components/PricingTable.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
@@ -39,9 +40,9 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary" data-site="sections.cases_kicker">Case studies</p>
-          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight" data-site="sections.cases_title">Logos that moved the numbers</h2>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight" data-site="sections.cases_title">Selected projects</h2>
         </div>
-        <a href="/case-studies" data-site="sections.cases_all" class="btn-active rounded-full bg-white px-5 py-2.5 text-sm font-bold ring-1 ring-slate-200 hover:ring-primary hover:text-primary">All case studies →</a>
+        <a href="/case-studies" data-site="sections.cases_all" class="btn-active rounded-full bg-white px-5 py-2.5 text-sm font-bold ring-1 ring-slate-200 hover:ring-primary hover:text-primary">All projects →</a>
       </div>
       <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
         {cases.map((c, i) => (
@@ -52,6 +53,7 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     )}
     <!-- 05 / PORTFOLIO -->
     <PortfolioGrid />
+    <PulseDivider />
     <!-- 05b / MANIFESTO -->
     <Manifesto />
     <!-- 06 / PROCESS (how it works) + DESIGNERS -->
@@ -60,10 +62,12 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <!-- 06b / STUDIO + COMPARE -->
     <Studio />
     <Compare />
+    <PulseDivider />
     <!-- 07 / PRICING -->
     <div id="pricing" class="reveal"><PricingTable /></div>
     <!-- 08 / TESTIMONIALS -->
     <TestimonialCard />
+    <PulseDivider />
     <!-- 10 / FAQ -->
     <div id="faq" class="reveal"><FAQ /></div>
     <!-- 11 / CTA -->

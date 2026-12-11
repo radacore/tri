@@ -12,19 +12,22 @@ if (items.length === 0 && DEMO_CONTENT) {
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const stars = (r: number) => '★★★★★'.slice(0, Math.max(1, Math.min(5, Number(r) || 5)));
 const first = items[0];
+// skor dihitung dari review yang ada (bukan angka karangan)
+const avg = items.length ? (items.reduce((a, t) => a + (Number(t.rating) || 5), 0) / items.length).toFixed(1) : '5.0';
 ---
 <section id="testimonials" class="rd-sec rd-rev" data-testimonials data-items={JSON.stringify(items)} hidden={items.length === 0}>
   <div class="rd-wrap">
     <div class="rd-head">
       <p class="rd-kicker" data-site="sections.rev_kicker">Reviews</p>
-      <h2 data-site="sections.rev_title">Loved by founders worldwide</h2>
+      <h2 data-site="sections.rev_title">What founders say</h2>
     </div>
 
     <div class="rev-feature">
       <div class="rev-score">
-        <b>4.9</b>
+        <b id="rev-avg">{avg}</b>
         <span class="rev-stars" aria-hidden="true">★★★★★</span>
-        <p data-site="sections.rev_sub">★ 4.9 average across 500+ verified orders</p>
+        <span class="rev-from" id="rev-from">average from {items.length} reviews</span>
+        <p data-site="sections.rev_sub">Feedback from founders we've worked with.</p>
         <div class="rev-nav">
           <button type="button" class="rev-btn" data-dir="-1" aria-label="Previous review">←</button>
           <span class="rev-count"><span id="rev-i">01</span> / <span id="rev-n">{String(items.length).padStart(2, '0')}</span></span>
@@ -109,6 +112,8 @@ const first = items[0];
     list = fresh;
     sec?.removeAttribute('hidden');
     document.getElementById('rev-n')!.textContent = pad(list.length);
+    document.getElementById('rev-avg')!.textContent = (list.reduce((a, t) => a + (Number(t.rating) || 5), 0) / list.length).toFixed(1);
+    document.getElementById('rev-from')!.textContent = `average from ${list.length} review${list.length === 1 ? '' : 's'}`;
     if (track) track.innerHTML = list.map((t) => card(t, false)).join('') + list.map((t) => card(t, true)).join('');
     big?.classList.add('on');
     auto();

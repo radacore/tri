@@ -78,7 +78,7 @@ export const FALLBACK_POSTS: BlogPost[] = [
 
 export const FALLBACK_TESTIMONIALS: Testimonial[] = [
   { name: 'Sarah Chen', role: 'Founder, Nexora', avatar: 'https://i.pravatar.cc/96?img=47', quote: 'Two concepts on day one, final files on day two. Our signup page finally looks like the product we built.', rating: 5 },
-  { name: 'Daniel Okafor', role: 'CEO, Cloudgrid', avatar: 'https://i.pravatar.cc/96?img=12', quote: 'The money-back guarantee sold me. The quality kept me. Best $256 I have spent on this company.', rating: 5 },
+  { name: 'Daniel Okafor', role: 'CEO, Cloudgrid', avatar: 'https://i.pravatar.cc/96?img=12', quote: 'The clear packages sold me. The quality kept me. Best $256 I have spent on this company.', rating: 5 },
   { name: 'Maria Santos', role: 'Owner, Saffron House', avatar: 'https://i.pravatar.cc/96?img=32', quote: 'Customers photograph our cups now. The logo paid for itself within a month.', rating: 5 },
   { name: 'James Wright', role: 'CMO, VitalCare', avatar: 'https://i.pravatar.cc/96?img=59', quote: 'Professional process, zero chasing. Revisions came back fast and actually better.', rating: 5 },
   { name: 'Aisha Rahman', role: 'Founder, Atelier Nord', avatar: 'https://i.pravatar.cc/96?img=45', quote: 'It feels like a $5k agency identity. Investors noticed immediately.', rating: 5 },

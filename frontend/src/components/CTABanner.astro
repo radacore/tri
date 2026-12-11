@@ -1,25 +1,68 @@
 ---
-// CTA penutup. Semua teks bisa diubah dari admin (sections.cta_*).
+// CTA penutup: busur kartu karya mengelilingi judul, lalu tombol dan tiga
+// alasan singkat. Teks bisa diubah dari admin (sections.cta_*); gambar kartu
+// memakai kolase hero dari admin (Website Identity → Hero collage).
+import { API, DEMO_CONTENT } from '../lib/api';
+
+let imgs: string[] = [];
+try {
+  const r = await fetch(`${API}/settings`, { headers: { Accept: 'application/json' } });
+  if (r.ok) {
+    const j = await r.json();
+    const d = (j?.data ?? j) ?? {};
+    const a = d?.hero_images?.images ?? d?.hero_images;
+    if (Array.isArray(a)) imgs = a.filter((u) => typeof u === 'string' && u !== '');
+  }
+} catch { /* build offline */ }
+if (imgs.length === 0 && DEMO_CONTENT) imgs = Array.from({ length: 11 }, (_, i) => `https://picsum.photos/seed/lp-c${i}/300/400.webp`);
+const N = 11;
+// mulai dari gambar ke-4 supaya tidak sama persis dengan urutan di hero
+const cards = imgs.length ? Array.from({ length: N }, (_, i) => imgs[(i + 3) % imgs.length]) : [];
+const WHY = [
+  ['Designed by hand', 'Every concept is drawn by a senior designer.'],
+  ['Fast delivery', 'A finished logo in 48 hours.'],
+  ['Yours to keep', 'Source files in every package.'],
+];
 ---
-<section id="cta" class="rd-sec reveal" style="padding-top:24px">
-  <div class="rd-wrap">
-    <div id="cta-banner" class="rd-cta-box">
-      <svg class="rd-cta-mark" viewBox="0 0 240 120" aria-hidden="true"><path pathLength="1" d="M6 62h70l16-38 26 76 22-56 14 18h80" /></svg>
-      <p class="rd-kicker" data-site="sections.cta_kicker">100% money-back guarantee</p>
-      <h2><span data-site="sections.cta_t1">Your new logo is </span><em data-site="sections.cta_t2">48 hours</em><span data-site="sections.cta_t3"> away</span></h2>
-      <p class="rd-sub" data-site="sections.cta_sub">Join 2,400+ founders who stopped worrying about branding and got back to building.</p>
-      <div class="acts">
-        <a href="/order?plan=professional" class="rd-btn rd-btn-cta"><span data-site="sections.cta_b1">Start my brand for $256</span> <span class="ar" aria-hidden="true">→</span></a>
-        <a href="/case-studies" class="rd-btn rd-btn-ghost" data-site="sections.cta_b2">Browse Case Studies</a>
-      </div>
+<section id="cta" class="rd-cta-arc reveal">
+  <div class="arc" id="cta-arc" aria-hidden="true" style={`--n:${N}`} hidden={cards.length === 0}>
+    {cards.map((src, i) => (
+      <div class="ac" style={`--i:${i}`}><img src={src} alt="" width="300" height="400" loading="lazy" decoding="async" /></div>
+    ))}
+  </div>
+  <div id="cta-banner" class="arc-c">
+    <p class="rd-kicker" data-site="sections.cta_kicker">Designed by hand</p>
+    <h2><span data-site="sections.cta_t1">Your new logo is </span><em data-site="sections.cta_t2">48 hours</em><span data-site="sections.cta_t3"> away</span></h2>
+    <p class="rd-sub" data-site="sections.cta_sub">Tell us about your brand today. First concepts land in your inbox within 48 hours.</p>
+    <div class="acts">
+      <a href="/order?plan=professional" class="rd-btn rd-btn-ink"><span data-site="sections.cta_b1">Start my brand for $256</span> <span class="ar" aria-hidden="true">→</span></a>
+      <a href="/case-studies" class="rd-btn rd-btn-line" data-site="sections.cta_b2">See our work</a>
     </div>
+    <dl class="why">
+      {WHY.map(([t, d]) => (<div><dt>{t}</dt><dd>{d}</dd></div>))}
+    </dl>
   </div>
 </section>
 <script>
-  // Garis detak digambar saat banner terlihat
+  // Busur berputar pelan mengikuti scroll (dan sedikit mengikuti waktu)
   (function () {
-    const el = document.getElementById('cta-banner');
-    if (!el || !('IntersectionObserver' in window)) { el?.classList.add('in'); return; }
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { el.classList.add('in'); o.disconnect(); } }, { threshold: 0.3 }).observe(el);
+    const arc = document.getElementById('cta-arc');
+    const sec = document.getElementById('cta');
+    if (!arc || !sec || arc.hidden) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0, visible = false;
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      const p = (innerHeight - r.top) / (innerHeight + r.height); // 0..1 saat melintas
+      const rot = (p - 0.5) * 8 + Math.sin((now - t0) / 3000) * 1.5;
+      arc.style.setProperty('--spin', `${rot.toFixed(2)}deg`);
+      if (visible) raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    }).observe(sec);
   })();
 </script>

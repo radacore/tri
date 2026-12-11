@@ -75,6 +75,7 @@ function init() {
   }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
   heads.forEach((h) => io.observe(h));
   items.forEach((i) => io.observe(i));
+  root.querySelectorAll('.pulse-div').forEach((d) => io.observe(d));
   // kartu portfolio dibuat ulang saat filter dipakai: tampilkan langsung
   document.getElementById('pf-filters')?.addEventListener('click', () => setTimeout(() => root.querySelectorAll('#pf-grid > *').forEach((c) => c.classList.add('m-in')), 0));
 

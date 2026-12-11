@@ -53,17 +53,14 @@ const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Perangkat lemah / hemat data: efek kaca diganti warna solid (lihat .lite di CSS)
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    if ((nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || nav.connection?.saveData) document.documentElement.classList.add('lite');
+    if (nav.connection?.saveData) document.documentElement.classList.add('lite');
 
     let lastY = scrollY, ticking = false, open = false;
     const apply = () => {
       ticking = false;
       const y = scrollY;
       header.classList.toggle('scrolled', y > 8);
-      if (!reduce && !open) {
-        if (y > lastY + 4 && y > 160) header.classList.add('nav-gone');
-        else if (y < lastY - 4 || y <= 160) header.classList.remove('nav-gone');
-      }
+      // header selalu tampil saat scroll (tidak disembunyikan)
       lastY = y;
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
