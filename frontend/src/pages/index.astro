@@ -10,7 +10,7 @@ import Process from '../components/Process.astro';
 import Designers from '../components/Designers.astro';
 import Studio from '../components/Studio.astro';
 import Compare from '../components/Compare.astro';
-import WorkReel from '../components/WorkReel.astro';
+import StoryReel from '../components/StoryReel.astro';
 import Inside from '../components/Inside.astro';
 import PricingTable from '../components/PricingTable.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
@@ -35,7 +35,7 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <Hero />
     <!-- 02 / CLIENT LOGOS -->
     <ClientLogos />
-    <WorkReel />
+    <StoryReel />
     <!-- 03 / CASE STUDIES -->
     {cases.length > 0 && (
     <section id="case-studies" class="reveal mx-auto max-w-content px-5 py-16 sm:py-20">
