@@ -651,11 +651,12 @@ main { counter-reset: sec; }
   transform: rotate(calc(-1 * var(--a))) translateX(var(--R)) rotate(calc(var(--a) + (90deg - var(--a)) * .5));
   border-radius: 22px; overflow: hidden; box-shadow: 0 20px 40px -24px rgba(20,14,8,.45); }
 .rd-cta-arc .ac img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rd-cta-arc .arc-c { position: relative; margin: 0 auto; padding-top: calc(var(--R) + var(--cw) * .7 - 70px); max-width: 560px; text-align: center; display: grid; justify-items: center; gap: 14px; }
+.rd-cta-arc .arc-c { position: relative; margin: 0 auto; padding-top: calc(var(--R) + var(--cw) * .7 - 70px); max-width: 800px; grid-template-columns: minmax(0, 1fr); text-align: center; display: grid; justify-items: center; gap: 14px; }
+.rd-cta-arc .arc-c .rd-sub { max-width: 520px; margin-inline: auto; }
 .rd-cta-arc .arc-c h2 { margin: 0; max-width: 12ch; text-wrap: balance; }
 .rd-cta-arc .arc-c h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rd-cta-arc .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
-.rd-cta-arc .why { display: grid; grid-template-columns: repeat(3, 1fr); margin: 40px 0 0; padding: 0; width: min(760px, calc(100vw - 40px)); }
+.rd-cta-arc .why { display: grid; grid-template-columns: repeat(3, 1fr); margin: 40px 0 0; padding: 0; width: min(760px, 100%); }
 .rd-cta-arc .why div { padding: 0 20px; text-align: center; }
 .rd-cta-arc .why div + div { border-left: 1px solid var(--line); }
 .rd-cta-arc .why dt { font-family: var(--rd-display); font-weight: 600; font-size: var(--fs-h3); letter-spacing: -.02em; color: var(--ink); }
