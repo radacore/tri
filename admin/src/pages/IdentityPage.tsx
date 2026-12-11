@@ -557,6 +557,15 @@ export default function IdentityPage() {
                   />
                 </div>
                 <div>
+                  <label className="label">Delivery</label>
+                  <input
+                    className="input"
+                    value={t.delivery ?? ""}
+                    placeholder="Delivered in 48 hours"
+                    onChange={(e) => setTiers((tiers ?? []).map((x, j) => (j === i ? { ...x, delivery: e.target.value } : x)))}
+                  />
+                </div>
+                <div>
                   <label className="label">Button label</label>
                   <input
                     className="input"

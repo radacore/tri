@@ -4,9 +4,9 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 // Fallback bila API mati; diganti key pricing dari admin saat load.
 const FALLBACK_PLANS: Record<string, { name: string; price: number }> = {
-  starter: { name: 'Starter', price: 49 },
-  professional: { name: 'Professional', price: 149 },
-  premium: { name: 'Premium', price: 399 },
+  starter: { name: 'Logo', price: 150 },
+  professional: { name: 'Logo & Visual Identity', price: 256 },
+  premium: { name: 'Logo & Brand Identity', price: 572 },
 };
 const q = (Astro.url.searchParams.get('plan') ?? 'professional').toLowerCase();
 const initial = FALLBACK_PLANS[q] ?? FALLBACK_PLANS['professional'];
@@ -24,12 +24,12 @@ const COLORS = [
   { k: 'Monochrome', hex: '#6B7280' },
 ];
 ---
-<BaseLayout title="Order — BrandingPulse" description="Start your custom logo & brand identity brief in 2 minutes. Ready in 48 hours, from $49.">
+<BaseLayout title="Order | BrandingPulse" description="Start your custom logo & brand identity brief in 2 minutes. Ready in 48 hours, from $150.">
   <Navbar />
   <main id="main-content" class="rd-order mx-auto max-w-3xl px-5 pt-32 pb-20">
     <p class="rd-kicker text-center" data-site="pages.order_kicker">Order</p>
     <h1 class="rd-order-title" data-site="pages.order_title">Start your logo</h1>
-    <p class="mt-3 text-center text-sm text-slate-500" data-site="pages.order_sub">Fill a short brief, then send it straight via WhatsApp or email — no upfront payment.</p>
+    <p class="mt-3 text-center text-sm text-slate-500" data-site="pages.order_sub">Fill a short brief, then send it straight via WhatsApp or email, no upfront payment.</p>
     <ol class="mt-8 flex items-center justify-center gap-2 text-xs font-bold" id="order-steps">
       <li data-step="1" data-site="pages.order_s1" class="rounded-full bg-dark px-4 py-2 text-white">1 · Brief</li>
       <li data-step="2" data-site="pages.order_s2" class="rounded-full bg-slate-100 px-4 py-2 text-slate-500">2 · Review</li>
@@ -55,7 +55,7 @@ const COLORS = [
           </div>
           <label class="text-sm font-bold"><span data-site="pages.order_f_contact">Email or WhatsApp number</span><input id="f-contact" data-site-ph="pages.order_ph_contact" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal" placeholder="you@company.com / 0812…" /></label>
           <fieldset>
-            <legend class="text-sm font-bold"><span data-site="pages.order_f_vibe">Style / vibe</span> <span class="font-semibold text-slate-400" data-site="pages.order_vibe_hint">Pick up to 3 — this replaces the discovery call.</span></legend>
+            <legend class="text-sm font-bold"><span data-site="pages.order_f_vibe">Style / vibe</span> <span class="font-semibold text-slate-400" data-site="pages.order_vibe_hint">Pick up to 3. This replaces the discovery call.</span></legend>
             <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Vibe">
               {VIBES.map((v) => (
                 <button type="button" data-vibe={v} aria-pressed="false" class="vibe-chip btn-active rounded-full px-4 py-2 text-sm font-bold ring-1 ring-slate-200 bg-white text-slate-600 hover:ring-slate-400 transition">{v}</button>
@@ -89,7 +89,7 @@ const COLORS = [
       <div id="os-3" class="hidden text-center">
         <h2 class="text-xl font-extrabold" data-site="pages.order_send_title">Send your order</h2>
         <p id="os-total" class="tabular mt-2 text-4xl font-extrabold"></p>
-        <p class="mt-1 text-sm text-slate-500" data-site="pages.order_send_sub">Pick how to send — your brief arrives neatly formatted. 100% money-back guarantee.</p>
+        <p class="mt-1 text-sm text-slate-500" data-site="pages.order_send_sub">Pick how to send. Your brief arrives neatly formatted. 100% money-back guarantee.</p>
         <p id="os-error" role="alert" class="mt-3 hidden rounded-xl bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 ring-1 ring-amber-200"></p>
         <div class="mt-6 grid gap-3">
           <a id="send-wa" href="#" target="_blank" rel="noopener noreferrer" data-site="pages.order_wa" class="btn-active btn-shine rounded-full bg-[#15803D] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#166534]">Send via WhatsApp →</a>
@@ -349,7 +349,7 @@ const COLORS = [
         var sum = document.getElementById('os-summary');
         if (!sum || currentStep() !== 2) return;
         sum.innerHTML =
-          row(esc(S('pages.order_r_plan', 'Plan')), esc(pname) + ' — $' + price) +
+          row(esc(S('pages.order_r_plan', 'Plan')), esc(pname) + ', $' + price) +
           row(esc(S('pages.order_r_name', 'Name')), esc(val('f-name')) || '—') +
           row(esc(S('pages.order_r_biz', 'Company')), esc(val('f-business')) || '—') +
           row(esc(S('pages.order_r_ind', 'Industry')), esc(val('f-industry')) || '—') +
@@ -414,7 +414,7 @@ const COLORS = [
         if (wa) wa.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(plain));
         var mail = document.getElementById('send-mail');
         if (mail) mail.setAttribute('href',
-          'mailto:' + orderEmail + '?subject=' + encodeURIComponent(S('pages.mail_subj', 'Logo order') + ' ' + pname + ' — ' + val('f-business')) +
+          'mailto:' + orderEmail + '?subject=' + encodeURIComponent(S('pages.mail_subj', 'Logo order') + ' ' + pname + ', ' + val('f-business')) +
           '&body=' + encodeURIComponent(plain.replace(/\n/g, '\r\n')));
       }
       if (t3) t3.addEventListener('click', function () {
@@ -458,14 +458,14 @@ const COLORS = [
           } else if (errEl) {
             errEl.textContent = res.error
               ? 'Could not auto-save brief (' + res.error + '), but you can still send it via WhatsApp or Email below.'
-              : 'Could not auto-save brief — you can still send it directly via WhatsApp or Email below.';
+              : 'Could not auto-save brief, you can still send it directly via WhatsApp or Email below.';
             errEl.classList.remove('hidden');
           }
           buildLinks(submittedId);
           show(3);
         }).catch(function () {
           if (errEl) {
-            errEl.textContent = 'Connection issue while saving brief — you can still send it directly via WhatsApp or Email below.';
+            errEl.textContent = 'Connection issue while saving brief, you can still send it directly via WhatsApp or Email below.';
             errEl.classList.remove('hidden');
           }
           buildLinks('');

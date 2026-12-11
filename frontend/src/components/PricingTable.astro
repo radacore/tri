@@ -2,9 +2,9 @@
 // Fallback = isi seed DB (key pricing). Admin dapat mengubah nama, harga,
 // tag, CTA, dan fitur tiap tier dari /identity — landing menimpa saat load.
 const FALLBACK_TIERS = [
-  { id: 'starter', name: 'Starter', price: '$49', price_cents: 4900, tag: 'Logo only', cta: 'Start with Starter', features: ['1 original logo concept', '2 revision rounds', '48-hour delivery', 'PNG + JPG files', '100% money-back'], popular: false },
-  { id: 'professional', name: 'Professional', price: '$149', price_cents: 14900, tag: 'Most popular', cta: 'Choose Professional', features: ['3 original logo concepts', 'Unlimited revisions (7 days)', '48-hour delivery', 'Full vector kit (AI, SVG, EPS, PDF)', 'Brand mini-guide (colors + fonts)', 'Social media pack', '100% money-back'], popular: true },
-  { id: 'premium', name: 'Premium', price: '$399', price_cents: 39900, tag: 'Full identity', cta: 'Go Premium', features: ['Everything in Professional', 'Complete brand identity system', 'Stationery + mockup suite', 'Brand guideline book (12+ pages)', 'Priority 24-hour support', '100% money-back'], popular: false },
+  { id: 'starter', name: "Logo", price: '$150', price_cents: 15000, tag: "A quick and affordable solution for new brands.", delivery: "Delivered in 48 hours", cta: "Start with Logo", features: ["1 concept design", "2 revisions", "Brand color", "Source files"] },
+  { id: 'professional', name: "Logo & Visual Identity", price: '$256', price_cents: 25600, tag: "A neater, more professional brand, ready to shine in the public eye.", delivery: "Delivered in 5 days", cta: "Choose Visual Identity", features: ["2 concept designs", "Unlimited revisions", "Brand color", "Font selection", "Presentation files", "Mockups", "Stationery design", "Source files"], popular: true },
+  { id: 'premium', name: "Logo & Brand Identity", price: '$572', price_cents: 57200, tag: "A complete branding investment for the long term.", delivery: "Delivered in 2\u20133 weeks", cta: "Go Brand Identity", features: ["3 concept designs", "Unlimited revisions", "Brand color", "Font selection", "Stationery design", "Social media kit", "Presentation file", "10\u201315 mockups", "Brand guidelines", "Brand pattern", "Source files"] },
 ];
 const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 10.5 8.5 15 16 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
@@ -18,16 +18,7 @@ const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
     <div class="rd-plans">
       {FALLBACK_TIERS.map((p, i) => (
         <article class={`rd-plan${p.popular ? ' pop' : ''}`} style={`--i:${i}`}>
-          {p.popular && (
-            <span class="rd-stamp" aria-hidden="true">
-              <svg viewBox="0 0 100 100"><defs><path id="stp" d="M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0" /></defs>
-                <circle cx="50" cy="50" r="48" fill="#ff4a1c" /><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="1 3" />
-                <g class="ring"><text font-family="Geist Mono, monospace" font-size="9.5" letter-spacing="1.6" fill="#fff"><textPath href="#stp" textLength="214">MOST POPULAR · MOST POPULAR ·</textPath></text></g>
-                <path d="M50 38c1.4 7 5 10.6 12 12-7 1.4-10.6 5-12 12-1.4-7-5-10.6-12-12 7-1.4 10.6-5 12-12z" fill="#fff" /></svg>
-            </span>
-          )}
-          {p.popular && <span class="sr-only" data-site="sections.price_popular">Most Popular</span>}
-          <h3 data-site={`pricing.tiers.${i}.name`}>{p.name}</h3>
+          <div class="rd-plan-top"><h3 data-site={`pricing.tiers.${i}.name`}>{p.name}</h3>{p.popular && <span class="rd-badge" data-site="sections.price_popular">Most Popular</span>}</div>
           <p class="tag" data-site={`pricing.tiers.${i}.tag`}>{p.tag}</p>
           <p class="price">
             {p.popular ? (
@@ -37,6 +28,7 @@ const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
             )}
             <small data-site="sections.price_onetime"> one-time</small>
           </p>
+          <p class="deliv" data-site={`pricing.tiers.${i}.delivery`}>{p.delivery}</p>
           <ul data-site-features={`pricing.tiers.${i}.features`}>
             {p.features.map((f, j) => (<li><Fragment set:html={CHECK} /><span data-site={`pricing.tiers.${i}.features.${j}`}>{f}</span></li>))}
           </ul>

@@ -54,7 +54,7 @@ const SHARE_BTNS = [
   { k: 'copy', label: 'Copy link', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>' },
 ];
 ---
-<BaseLayout title={`${title} — BrandingPulse Blog`} description={desc} image={cover}>
+<BaseLayout title={`${title} | BrandingPulse Blog`} description={desc} image={cover}>
   <Navbar />
   <main id="main-content" data-slug={String(slug)} data-has-body={body ? '1' : '0'} class="mx-auto max-w-3xl px-5 pt-32 pb-20">
     {cover && <img id="post-cover" src={cover} alt={title} width="1200" height="675" class="w-full object-cover" style="border-radius:16px" />}
@@ -78,7 +78,7 @@ const SHARE_BTNS = [
         ))}
       </div>
     </div>
-    <a href="/order?plan=professional" class="btn-active mt-8 inline-block rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary-hover">Get my logo — from $49</a>
+    <a href="/order?plan=professional" class="btn-active mt-8 inline-block rounded-full bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-primary-hover">Get my logo from $150</a>
   </main>
   <script type="application/ld+json" set:html={safeJsonLd({
     '@context': 'https://schema.org',
@@ -157,7 +157,7 @@ const SHARE_BTNS = [
         if (p.title) {
           var titleEl = document.getElementById('post-title');
           if (titleEl) titleEl.textContent = p.title;
-          document.title = p.title + ' — BrandingPulse Blog';
+          document.title = p.title + ' | BrandingPulse Blog';
         }
         if (p.published_at || p.created_at) {
           var dateEl = document.getElementById('post-date');

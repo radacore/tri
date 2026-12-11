@@ -2,7 +2,6 @@
 // Brand studio gratis: nama + vibe + warna → logo & mockup langsung.
 // Tombol kirim membuka /order dengan pilihan ini (name, vibe, color).
 ---
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Serif+Display&family=Fredoka:wght@700&family=Space+Grotesk:wght@700&family=Instrument+Serif&display=swap" media="print" onload="this.media='all'" />
 <section id="studio" class="rd-sec">
   <div class="rd-wrap">
     <div class="rd-head">
@@ -26,19 +25,19 @@
   </div>
 </section>
 <script>
-  import { MOCKS, SANS, onColor, type Brand } from '../lib/brandmarks';
+  import { MOCKS, SANS, SERIF, onColor, type Brand } from '../lib/brandmarks';
 
   const vEl = document.getElementById('s-v'), cEl = document.getElementById('s-c'), th = document.getElementById('s-th');
   if (vEl && cEl && th) {
     type Vibe = Omit<Brand, 'name' | 'primary' | 'on' | 'paper' | 'ink' | 'stage'>;
     const VIBES: Record<string, Vibe> = {
       Minimal: { font: SANS, weight: 500, ls: -1, mark: 'ring' },
-      Bold: { font: "'Archivo Black',sans-serif", weight: 400, ls: -1.5, mark: 'bolt' },
-      Elegant: { font: "'DM Serif Display',serif", weight: 400, ls: 0, mark: 'mono' },
-      Playful: { font: 'Fredoka,sans-serif', weight: 700, ls: 0, mark: 'sprout' },
-      Technical: { font: "'Space Grotesk',sans-serif", weight: 700, ls: 2, mark: 'orbit', upper: true },
-      Organic: { font: "'Instrument Serif',serif", weight: 400, ls: 0, mark: 'leaf' },
-      Luxe: { font: "'Instrument Serif',serif", weight: 400, ls: 4, mark: 'spark', upper: true },
+      Bold: { font: SANS, weight: 700, ls: -1.8, mark: 'bolt', upper: true },
+      Elegant: { font: SERIF, weight: 400, ls: 0, mark: 'mono' },
+      Playful: { font: SERIF, weight: 400, ls: -0.5, mark: 'sprout' },
+      Technical: { font: SANS, weight: 600, ls: 3, mark: 'orbit', upper: true },
+      Organic: { font: SERIF, weight: 400, ls: 0.5, mark: 'leaf' },
+      Luxe: { font: SERIF, weight: 400, ls: 5, mark: 'spark', upper: true },
     };
     const COLORS: Record<string, string> = { '#ff4a1c': 'Orange', '#0d0d0e': 'Ink', '#1d4ed8': 'Blue', '#15803d': 'Green', '#7c3aed': 'Purple', '#b45309': 'Amber' };
     const VIEWS: Record<string, string> = { logo: 'Logo', card: 'Stationery', app: 'App icon', social: 'Social', cup: 'Packaging', sign: 'Storefront' };

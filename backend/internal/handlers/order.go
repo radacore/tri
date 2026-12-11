@@ -17,9 +17,9 @@ import (
 )
 
 var tierAmounts = map[string]int{
-	"starter":      4900,
-	"professional": 14900,
-	"premium":      39900,
+	"starter":      15000,
+	"professional": 25600,
+	"premium":      57200,
 }
 
 var (

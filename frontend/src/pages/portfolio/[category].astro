@@ -18,7 +18,7 @@ try {
     const list: Category[] = (j?.data ?? j) ?? [];
     if (Array.isArray(list)) categories = list.filter((c) => c?.slug && c?.name);
   }
-} catch { /* build offline — fallback slug */ }
+} catch { /* build offline, fallback slug */ }
 
 export async function getStaticPaths() {
   let slugs = ['tech', 'fnb', 'fashion', 'health'];
@@ -29,7 +29,7 @@ export async function getStaticPaths() {
       const list: Category[] = (j?.data ?? j) ?? [];
       if (Array.isArray(list) && list.length > 0) slugs = list.map((c) => c.slug);
     }
-  } catch { /* build offline — fallback slugs */ }
+  } catch { /* build offline, fallback slugs */ }
   return slugs.map((slug) => ({ params: { category: slug } }));
 }
 
@@ -56,7 +56,7 @@ if (categories.length === 0) {
   }));
 }
 ---
-<BaseLayout title={`${categoryName} — BrandingPulse Portfolio`}>
+<BaseLayout title={`${categoryName} | BrandingPulse Portfolio`}>
   <Navbar />
   <main class="mx-auto max-w-content px-5 pt-32 pb-20">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">

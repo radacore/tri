@@ -20,7 +20,7 @@ body {
   background: #FBFAF7;
   -webkit-font-smoothing: antialiased;
 }
-.font-serif-accent { font-family: 'Newsreader', Georgia, serif; font-style: italic; }
+.font-serif-accent { font-family: 'Plus Jakarta Sans', sans-serif; font-style: normal; }
 .font-display { font-family: 'Instrument Sans', system-ui, sans-serif; letter-spacing: -0.045em; }
 
 ::selection { background: var(--primary); color: #fff; }

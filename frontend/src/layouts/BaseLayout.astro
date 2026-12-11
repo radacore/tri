@@ -24,14 +24,14 @@ try {
     const d = j?.data ?? j;
     if (d && typeof d.seo === 'object') seo = d.seo;
   }
-} catch { /* offline — fallback */ }
+} catch { /* offline, fallback */ }
 // Nilai kosong dari admin harus jatuh ke fallback: pakai ||, bukan ??,
 // karena site_settings.seo menyimpan string kosong saat field dikosongkan.
 const title =
-  titleProp || seo.default_title || 'BrandingPulse — Logo & Brand Identity in 48 Hours';
+  titleProp || seo.default_title || 'BrandingPulse | Logo & Brand Identity in 48 Hours';
 const description =
   descProp || seo.default_description ||
-  'Custom logo & brand identity. From $49, ready in 48 hours, 100% money-back guarantee.';
+  'Custom logo & brand identity. From $150, ready in 48 hours, 100% money-back guarantee.';
 const absolute = (u: string) => (/^https?:\/\//i.test(u) ? u : site + (u.startsWith('/') ? u : `/${u}`));
 const ogImage = imageProp ? absolute(imageProp) : seo.og_image ? absolute(seo.og_image) : `${site}/og-cover.jpg`;
 const safeGaId = typeof seo.ga_id === 'string' && /^(G|UA|AW|DC)-[A-Z0-9-]+$/i.test(seo.ga_id.trim()) ? seo.ga_id.trim() : '';
@@ -74,7 +74,7 @@ const jsonLd = {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Plus+Jakarta+Sans:wght@500..800&display=swap"
   />
   <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />
   <noscript><style>.reveal, #cta-banner { opacity: 1 !important; transform: none !important; }</style></noscript>
@@ -84,6 +84,7 @@ const jsonLd = {
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-dark focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white">Skip to main content</a>
   <slot />
   <script>import '../lib/site.ts';</script>
+  <script>import '../lib/motion.ts';</script>
   <script>
     (function () {
       var els = document.querySelectorAll('.reveal');

@@ -29,13 +29,13 @@ try {
     const list: Category[] = (j?.data ?? j) ?? [];
     if (Array.isArray(list)) categories = list.map((c) => c.name).filter(Boolean);
   }
-} catch { /* build offline — turunkan dari item */ }
+} catch { /* build offline, turunkan dari item */ }
 if (categories.length === 0) categories = categoriesFrom(items);
 
 const filters = ['All', ...categories];
 const cards = items.map((p) => portfolioCardHTML(p)).join('');
 ---
-<BaseLayout title="Portfolio — BrandingPulse" description="Explore custom logos and brand identities designed by BrandingPulse across SaaS, F&B, fashion, and more.">
+<BaseLayout title="Portfolio | BrandingPulse" description="Explore custom logos and brand identities designed by BrandingPulse across SaaS, F&B, fashion, and more.">
   <Navbar />
   <main id="main-content" class="mx-auto max-w-content px-5 pt-32 pb-20">
     <div class="rd-pf-head">
@@ -55,7 +55,7 @@ const cards = items.map((p) => portfolioCardHTML(p)).join('');
     </div>
     <div id="pf-grid" class="relative mt-8 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 [grid-auto-flow:dense]" set:html={cards}>
     </div>
-    <p id="pf-empty" class="mt-10 text-sm text-slate-500" hidden={items.length > 0}>Work is being added — check back soon, or <a href="/contact" class="font-semibold text-primary hover:underline">get in touch</a> for samples.</p>
+    <p id="pf-empty" class="mt-10 text-sm text-slate-500" hidden={items.length > 0}>Work is being added, check back soon, or <a href="/contact" class="font-semibold text-primary hover:underline">get in touch</a> for samples.</p>
   </main>
   <dialog id="pf-lightbox" class="rd-lightbox rounded-2xl p-0 backdrop:bg-slate-950/70 max-w-3xl w-[calc(100%-2rem)]">
     <div class="relative">

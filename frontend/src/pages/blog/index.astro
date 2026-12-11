@@ -12,7 +12,7 @@ const plainExcerpt = (html?: string) =>
   String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
 const fmtDate = (iso?: string) => (iso ? String(iso).slice(0, 10) : '');
 ---
-<BaseLayout title="Blog — BrandingPulse" description="Practical branding, logo design, and visual identity guides for startup founders.">
+<BaseLayout title="Blog | BrandingPulse" description="Practical branding, logo design, and visual identity guides for startup founders.">
   <Navbar />
   <main id="main-content" class="mx-auto max-w-content px-5 pt-32 pb-20">
     <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Blog</p>

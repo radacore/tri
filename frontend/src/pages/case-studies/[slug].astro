@@ -31,7 +31,7 @@ try {
     const list: CaseStudy[] = ((await r.json())?.data) ?? [];
     if (Array.isArray(list)) all = list;
   }
-} catch { /* build offline — fallback */ }
+} catch { /* build offline, fallback */ }
 
 const client = item.client ?? item.title;
 const industry = item.industry ?? 'Brand identity';
@@ -95,7 +95,7 @@ const SHARE_BTNS = [
 ];
 ---
 <BaseLayout
-  title={`${client} — BrandingPulse Case Study`}
+  title={`${client} | BrandingPulse Case Study`}
   description={excerpt}
   image={mockup || undefined}
 >
@@ -146,7 +146,7 @@ const SHARE_BTNS = [
         )}
         <div class="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200" style="border-radius:20px">
           <p class="text-lg font-extrabold">Want a brand like {client}?</p>
-          <p class="mt-1 text-sm text-slate-500">First concepts in 48 hours, from $49, or your money back.</p>
+          <p class="mt-1 text-sm text-slate-500">First concepts in 48 hours, from $150, or your money back.</p>
           <a href="/#pricing" class="btn-active mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">View Pricing</a>
         </div>
       </aside>
@@ -224,7 +224,7 @@ const SHARE_BTNS = [
     '@graph': [
       {
         '@type': 'Article',
-        headline: `${client} — brand identity case study`,
+        headline: `${client}, brand identity case study`,
         description: excerpt,
         image: mockup ? [absUrl(mockup)] : undefined,
         dateCreated: year,

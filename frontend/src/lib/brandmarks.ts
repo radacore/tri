@@ -1,10 +1,11 @@
 // Mesin logo kecil untuk demo redesign (Process, Studio, Designers).
 // Semua dibuat sebagai SVG string di klien, tanpa gambar eksternal.
 export type Brand = {
-  name: string; mark: string; font?: string; weight?: number; ls?: number; upper?: boolean;
+  name: string; mark: string; font?: string; weight?: number; ls?: number; upper?: boolean; italic?: boolean;
   primary: string; on: string; paper: string; ink: string; stage: string;
 };
 export const SANS = "'Instrument Sans',sans-serif";
+export const SERIF = "'Plus Jakarta Sans',sans-serif"; // font judul situs
 export const MARKS: Record<string, (c: string) => string> = {
   wave: (c) => `<path d="M4 30c6-8 12-8 18 0s12 8 18 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M4 18c6-8 12-8 18 0s12 8 18 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".5"/>`,
   sun: (c) => `<circle cx="22" cy="24" r="11" fill="${c}"/><path d="M2 29h40" stroke="${c}" stroke-width="4"/><path d="M6 35h32M12 41h20" stroke="${c}" stroke-width="3" opacity=".6"/>`,
@@ -26,11 +27,11 @@ export const mix = (a: string, b: string, t: number) => { const A = hex(a), B = 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export function logo(b: Brand, layout: 'icon' | 'horiz' | 'stack', markC: string, textC: string, attrs = 'role="img" aria-label="' + esc(b.name) + ' logo"') {
-  const f = b.font || SANS, w = b.weight ?? 600, ls = b.ls ?? -0.6, txt = esc(b.upper ? b.name.toUpperCase() : b.name), n = Math.max(b.name.length, 1);
+  const f = b.font || SANS, fs = b.italic ? ' font-style="italic"' : '', w = b.weight ?? 600, ls = b.ls ?? -0.6, txt = esc(b.upper ? b.name.toUpperCase() : b.name), n = Math.max(b.name.length, 1);
   const mk = MARKS[b.mark] || MARKS.ring;
   if (layout === 'icon') return `<svg viewBox="0 0 100 100" ${attrs}><rect width="100" height="100" rx="24" fill="${markC}"/><g transform="translate(22 22) scale(1.27)">${mk(textC)}</g></svg>`;
-  if (layout === 'horiz') return `<svg viewBox="0 0 320 60" ${attrs}><g transform="translate(4 8)">${mk(markC)}</g><text x="60" y="31" dominant-baseline="central" font-family="${f}" font-weight="${w}" font-size="${Math.min(30, 420 / n)}" letter-spacing="${ls}" fill="${textC}">${txt}</text></svg>`;
-  return `<svg viewBox="0 0 240 130" ${attrs}><g transform="translate(98 6)">${mk(markC)}</g><text x="120" y="96" text-anchor="middle" dominant-baseline="central" font-family="${f}" font-weight="${w}" font-size="${Math.min(28, 330 / n)}" letter-spacing="${ls}" fill="${textC}">${txt}</text></svg>`;
+  if (layout === 'horiz') return `<svg viewBox="0 0 320 60" ${attrs}><g transform="translate(4 8)">${mk(markC)}</g><text x="60" y="31" dominant-baseline="central" font-family="${f}"${fs} font-weight="${w}" font-size="${Math.min(30, 420 / n)}" letter-spacing="${ls}" fill="${textC}">${txt}</text></svg>`;
+  return `<svg viewBox="0 0 240 130" ${attrs}><g transform="translate(98 6)">${mk(markC)}</g><text x="120" y="96" text-anchor="middle" dominant-baseline="central" font-family="${f}"${fs} font-weight="${w}" font-size="${Math.min(28, 330 / n)}" letter-spacing="${ls}" fill="${textC}">${txt}</text></svg>`;
 }
 const at = (x: number, y: number, w: number, h: number) => `x="${x}" y="${y}" width="${w}" height="${h}" aria-hidden="true"`;
 const SV = (c: string) => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${c}</svg>`;

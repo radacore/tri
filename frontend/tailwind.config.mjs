@@ -8,8 +8,8 @@ export default {
       maxWidth: { content: '1200px' },
       fontFamily: {
         sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
-        mono: ['Geist Mono', 'ui-monospace', 'monospace'],
-        serif: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['Instrument Sans', 'system-ui', 'sans-serif'],
+        serif: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
       },
       borderRadius: { card: '20px', image: '16px' },
     },
