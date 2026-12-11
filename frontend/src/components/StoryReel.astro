@@ -65,7 +65,7 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
     const N = originals.length;
 
     // Desktop: gandakan deretan supaya bisa berjalan tanpa ujung
-    if (!mobile() && !reduce) originals.forEach((it) => { const c = it.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); c.querySelector('button')!.tabIndex = -1; track.appendChild(c); });
+    if (!reduce) originals.forEach((it) => { const c = it.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); c.querySelector('button')!.tabIndex = -1; track.appendChild(c); });
 
     type Card = { el: HTMLElement; slides: HTMLElement[]; bars: HTMLElement[]; now: HTMLElement; k: number; p: number; hover: boolean };
     const cards: Card[] = [...track.querySelectorAll<HTMLElement>('.sr-item')].map((el, i) => ({
@@ -87,19 +87,34 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
 
     // Gerak deretan (desktop) + slide otomatis di setiap kartu
     let raf = 0, last = performance.now(), visible = false, x = 0, half = 0, spd = 1, anyHover = false;
-    const measure = () => { half = mobile() || reduce ? 0 : track.scrollWidth / 2; };
+    // Geser dengan jari di HP: deretan tetap berjalan sendiri, jari bisa menariknya
+    let drag = false, gx = 0, gy = 0, glx = 0, gmoved = false, gaxis = '';
+    vp.addEventListener('touchstart', (e) => { const t = e.touches[0]; gx = glx = t.clientX; gy = t.clientY; drag = true; gmoved = false; gaxis = ''; }, { passive: true });
+    vp.addEventListener('touchmove', (e) => {
+      if (!drag) return; const t = e.touches[0];
+      if (!gaxis) { const ax = Math.abs(t.clientX - gx), ay = Math.abs(t.clientY - gy); if (ax < 6 && ay < 6) return; gaxis = ax > ay ? 'x' : 'y'; }
+      if (gaxis === 'y') { drag = false; return; }
+      e.preventDefault(); gmoved = true; x += t.clientX - glx; glx = t.clientX;
+      if (half) { if (x <= -half) x += half; if (x > 0) x -= half; }
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    }, { passive: false });
+    const gEnd = () => { drag = false; };
+    vp.addEventListener('touchend', gEnd); vp.addEventListener('touchcancel', gEnd);
+    vp.addEventListener('click', (e) => { if (gmoved) { e.preventDefault(); e.stopPropagation(); gmoved = false; } }, true);
+    const measure = () => { half = reduce ? 0 : track.scrollWidth / 2; };
     const tick = (now: number) => {
       raf = 0;
       const dt = Math.min(64, now - last); last = now;
       anyHover = cards.some((c) => c.hover);
       if (half) {
-        spd += ((anyHover ? 0 : 1) - spd) * 0.06;
-        x -= 0.03 * spd * dt;
+        spd += ((anyHover || drag ? 0 : 1) - spd) * 0.06;
+        x -= (mobile() ? 0.034 : 0.04) * spd * dt;
         if (x <= -half) x += half;
+        if (x > 0) x -= half;
         track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
       }
       if (!reduce) cards.forEach((c) => {
-        c.p += dt / (c.hover ? 1700 : 3400);
+        c.p += dt / (c.hover ? 1400 : 2500);
         if (c.p >= 1) show(c, c.k + 1);
         paint(c);
       });
@@ -137,7 +152,7 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
       vraf = 0;
       if (!dlg.open) return;
       const dt = Math.min(64, now - vlast); vlast = now;
-      if (!paused && !reduce) { p += dt / 4000; if (p >= 1) step(1); else vpaint(); }
+      if (!paused && !reduce) { p += dt / 3000; if (p >= 1) step(1); else vpaint(); }
       vraf = requestAnimationFrame(vtick);
     };
     function open(i: number) {

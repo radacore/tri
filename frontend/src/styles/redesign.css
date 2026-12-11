@@ -753,7 +753,7 @@ body, body.bg-paper { background-color: #fff; background-image: none; }
 .sr-card { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 22px; overflow: hidden; cursor: pointer; background: #111; box-shadow: 0 24px 44px -26px rgba(20,14,8,.5), 0 2px 6px -2px rgba(20,14,8,.12); transition: translate .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
 .sr-item:hover .sr-card { translate: 0 -8px; box-shadow: 0 34px 60px -30px rgba(20,14,8,.6); }
 .sr-slides, .sv-slides { position: absolute; inset: 0; }
-.sr-slide, .sv-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; }
+.sr-slide, .sv-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .32s ease; }
 .sr-slide.on, .sv-slide.on { opacity: 1; }
 .sr-slide svg, .sv-slide svg { display: block; width: 100%; height: 100%; }
 .sr-bars { position: absolute; z-index: 2; left: 10px; right: 10px; top: 10px; display: flex; gap: 4px; }
@@ -764,10 +764,9 @@ body, body.bg-paper { background-color: #fff; background-image: none; }
 .sr-cap b { font-family: var(--rd-display); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-cap span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 @media (max-width: 699px) {
-  .sr-viewport { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
-  .sr-viewport::-webkit-scrollbar { display: none; }
-  .sr-track { padding: 0 20px; gap: 14px; }
-  .sr-item { width: 62vw; scroll-snap-align: center; }
+  .sr-viewport { touch-action: pan-y; -webkit-mask-image: none; mask-image: none; }
+  .sr-track { padding-left: 14px; gap: 14px; }
+  .sr-item { width: 54vw; }
 }
 /* penampil layar penuh */
 .sr-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; }
@@ -836,3 +835,39 @@ body, body.bg-paper { background-color: #fff; background-image: none; }
 .mf-hw { position: relative; }
 .mf-p { opacity: var(--lift); transform: translateY(calc((1 - var(--lift)) * 16px)); }
 @media (max-width: 700px) { .mf-p { margin-top: 34px; } .mf-you { --x: 78% !important; --y: 84% !important; } }
+
+/* ---------- hero HP: semua inti terlihat di layar pertama ---------- */
+@media (max-width: 600px) {
+  .rd-hero.rd-hero-pano { padding-top: calc(var(--nav-h) + 18px); padding-bottom: 32px; }
+  .rd-hero .rd-rating-pill { padding: 5px 12px 5px 10px; }
+  .rd-hero h1 { margin-top: 14px; font-size: clamp(30px, 8.6vw, 36px) !important; line-height: 1.06; }
+  .rd-hero .lead { font-size: 15px !important; line-height: 1.5; padding: 0 4px; }
+  .rd-hero .ctas { flex-wrap: nowrap; gap: 8px; margin-top: 18px; width: 100%; }
+  .rd-hero .ctas .rd-btn { flex: 1 1 auto; justify-content: center; height: 48px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .rd-hero .ctas .rd-btn .ar { display: none; }
+  .rd-hstats { margin-top: 20px; }
+  .rd-hstats dt { font-size: 18px; }
+  .rd-hstats dd { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .rd-hero .ctas { flex-direction: row; }
+  .rd-hero .ctas .rd-btn { width: auto; }
+  .rd-hero .ctas .rd-btn-ink { flex: 1.35 1 0; } .rd-hero .ctas .rd-btn-line { flex: 1 1 0; }
+  .rd-hstats div { padding: 0 8px; }
+}
+
+.lead-m { display: none; }
+@media (max-width: 600px) {
+  .rd-hero .lead-d { display: none; } .rd-hero .lead-m { display: block; max-width: 34ch; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 600px) {
+  .rd-hero-pano .rd-pano { margin-top: 12px; height: calc(var(--w, 96px) * 1.25 + 52px); }
+  .rd-hero-pano .rd-pano .rd-fl { top: 24px; }
+  .rd-hero-low .lead-m { margin-top: 6px; }
+}
+.rd-hero .lead-m b { font-weight: 600; color: var(--ink); background: linear-gradient(transparent 62%, rgba(255,106,43,.22) 62%); padding: 0 1px; }
+@media (max-width: 600px) {
+  .rd-hero .lead-m { max-width: none; font-size: clamp(13.5px, 3.85vw, 15px) !important; line-height: 1.6; padding: 0; }
+  .rd-hero .lead-m > span { display: block; white-space: nowrap; }
+}
+@media (max-width: 700px) { #sr-title .hot { display: block; } }
