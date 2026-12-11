@@ -26,16 +26,16 @@ const COLORS = [
 ---
 <BaseLayout title="Order — BrandingPulse" description="Start your custom logo & brand identity brief in 2 minutes. Ready in 48 hours, from $49.">
   <Navbar />
-  <main id="main-content" class="mx-auto max-w-3xl px-5 pt-32 pb-20">
-    <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary text-center" data-site="pages.order_kicker">Order</p>
-    <h1 class="mt-2 text-center text-4xl font-extrabold tracking-tight" data-site="pages.order_title">Start your logo</h1>
+  <main id="main-content" class="rd-order mx-auto max-w-3xl px-5 pt-32 pb-20">
+    <p class="rd-kicker text-center" data-site="pages.order_kicker">Order</p>
+    <h1 class="rd-order-title" data-site="pages.order_title">Start your logo</h1>
     <p class="mt-3 text-center text-sm text-slate-500" data-site="pages.order_sub">Fill a short brief, then send it straight via WhatsApp or email — no upfront payment.</p>
     <ol class="mt-8 flex items-center justify-center gap-2 text-xs font-bold" id="order-steps">
       <li data-step="1" data-site="pages.order_s1" class="rounded-full bg-dark px-4 py-2 text-white">1 · Brief</li>
       <li data-step="2" data-site="pages.order_s2" class="rounded-full bg-slate-100 px-4 py-2 text-slate-500">2 · Review</li>
       <li data-step="3" data-site="pages.order_s3" class="rounded-full bg-slate-100 px-4 py-2 text-slate-500">3 · Send</li>
     </ol>
-    <div class="mt-6 rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-slate-900/10 shadow-sm" style="border-radius:20px">
+    <div class="rd-order-card mt-6 p-6 sm:p-8">
       <!-- STEP 1 -->
       <div id="os-1">
         <div id="plan-grid" class="grid gap-4 sm:grid-cols-3" role="radiogroup" aria-label="Choose a plan">
@@ -68,7 +68,7 @@ const COLORS = [
               {COLORS.map((c) => (
                 <button type="button" data-color={c.k} aria-pressed="false" class="color-chip btn-active inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 ring-slate-200 bg-white text-slate-600 hover:ring-slate-400 transition"><span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={`background:${c.hex}`}></span>{c.k}</button>
               ))}
-              <button type="button" id="custom-chip" aria-pressed="false" class="btn-active inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold ring-1 ring-dashed ring-slate-300 bg-white text-slate-600 hover:ring-slate-400 transition"><span id="custom-dot" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style="background:#0158FE"></span><span data-site="pages.order_f_custom">Custom</span></button>
+              <button type="button" id="custom-chip" aria-pressed="false" class="btn-active inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold ring-1 ring-dashed ring-slate-300 bg-white text-slate-600 hover:ring-slate-400 transition"><span id="custom-dot" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style="background:#FF4A1C"></span><span data-site="pages.order_f_custom">Custom</span></button>
             </div>
           </fieldset>
           <label class="text-sm font-bold"><span data-site="pages.order_f_notes">References / things to avoid</span><textarea id="f-notes" rows="3" data-site-ph="pages.order_ph_notes" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal" placeholder="Links you love, styles to avoid…"></textarea></label>
@@ -103,13 +103,13 @@ const COLORS = [
       <div id="cp-backdrop" class="absolute inset-0 bg-slate-950/50"></div>
       <div class="cp-panel relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl" style="border-radius:20px">
         <h3 class="font-extrabold" data-site="pages.order_cp_title">Pick a custom color</h3>
-        <div id="cp-sv" class="relative mt-3 h-44 w-full rounded-xl cursor-crosshair touch-none ring-1 ring-black/10" style="background:hsl(222,100%,50%)">
+        <div id="cp-sv" class="relative mt-3 h-44 w-full rounded-xl cursor-crosshair touch-none ring-1 ring-black/10" style="background:hsl(13,100%,50%)">
           <span id="cp-cursor" class="absolute h-5 w-5 -ml-2.5 -mt-2.5 rounded-full border-[3px] border-white shadow pointer-events-none" style="left:100%;top:0%"></span>
         </div>
-        <input id="cp-hue" type="range" min="0" max="360" step="1" value="222" class="cp-hue mt-4 w-full" aria-label="Hue" />
+        <input id="cp-hue" type="range" min="0" max="360" step="1" value="13" class="cp-hue mt-4 w-full" aria-label="Hue" />
         <div class="mt-3 flex items-center gap-3">
-          <span id="cp-preview" class="h-10 w-10 shrink-0 rounded-full ring-1 ring-black/10" style="background:#0158FE"></span>
-          <label class="flex-1 text-sm font-bold">HEX<input id="cp-hex" maxlength="7" spellcheck="false" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm font-normal uppercase" value="#0158FE" /></label>
+          <span id="cp-preview" class="h-10 w-10 shrink-0 rounded-full ring-1 ring-black/10" style="background:#FF4A1C"></span>
+          <label class="flex-1 text-sm font-bold">HEX<input id="cp-hex" maxlength="7" spellcheck="false" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm font-normal uppercase" value="#FF4A1C" /></label>
         </div>
         <div class="mt-4 flex gap-2">
           <button id="cp-remove" type="button" class="btn-active hidden rounded-full px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50" data-site="pages.order_cp_remove">Remove</button>
@@ -251,7 +251,7 @@ const COLORS = [
       });
       var customChip = document.getElementById('custom-chip');
       var customDot = document.getElementById('custom-dot');
-      var customHex = '#0158FE';
+      var customHex = '#FF4A1C';
       var cpModal = document.getElementById('cp-modal');
       var cpSV = document.getElementById('cp-sv');
       var cpCursor = document.getElementById('cp-cursor');
@@ -476,6 +476,24 @@ const COLORS = [
           t3.removeAttribute('disabled');
         });
       });
+    })();
+  </script>
+  <script>
+    // Prefill dari Brand Studio di beranda: /order?plan=..&name=..&vibe=..&color=..
+    (function () {
+      const q = new URLSearchParams(location.search);
+      const name = q.get('name'), vibe = q.get('vibe'), color = q.get('color');
+      if (!name && !vibe && !color) return;
+      const biz = document.getElementById('f-business') as HTMLInputElement | null;
+      if (biz && name && !biz.value) biz.value = name.slice(0, 60);
+      const MAP: Record<string, string> = { Minimal: 'Minimalist', Bold: 'Bold', Elegant: 'Elegant', Playful: 'Playful', Technical: 'Futuristic', Organic: 'Organic', Luxe: 'Luxury' };
+      const chip = vibe && MAP[vibe] ? document.querySelector<HTMLElement>(`[data-vibe="${MAP[vibe]}"]`) : null;
+      if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click();
+      const notes = document.getElementById('f-notes') as HTMLTextAreaElement | null;
+      if (notes && !notes.value && (vibe || color)) {
+        const hex = color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : '';
+        notes.value = 'From Brand Studio: ' + [vibe, hex].filter(Boolean).join(', ');
+      }
     })();
   </script>
 </BaseLayout>

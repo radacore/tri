@@ -1,0 +1,47 @@
+---
+// "Real designers. Real pencils." — data di src/lib/team.ts.
+// Produksi: tampil hanya bila ada desainer bernama (tidak menampilkan slot kosong).
+import { DEMO_CONTENT } from '../lib/api';
+import { TEAM } from '../lib/team';
+import { MARKS, esc } from '../lib/brandmarks';
+const named = TEAM.filter((t) => t.name.trim());
+const list = named.length ? named : DEMO_CONTENT ? TEAM : [];
+const SK = 'M30 120a70 70 0 1 0 140 0a70 70 0 1 0-140 0M100 40v160M20 120h160M51 71l98 98M149 71l-98 98';
+---
+{list.length > 0 && (
+  <section id="team" class="rd-sec" style="padding-bottom:24px">
+    <div class="rd-wrap">
+      <div class="rd-row">
+        <div class="rd-head" style="margin:0"><p class="rd-kicker">No AI. No templates.</p><h2>Real designers.<br />Real pencils.</h2></div>
+        <p class="rd-sub" style="max-width:30em">Every logo is sketched, built and refined by a senior designer you can message directly. This is who picks up your brief.</p>
+      </div>
+      <div class="team">
+        {list.map((t) => (
+          <figure class="ds">
+            <div class="pt" style={`background:${t.tint}`}>
+              {t.photo ? (
+                <img src={t.photo} alt={t.name} loading="lazy" decoding="async" />
+              ) : (
+                <>
+                  <span class="ph"><svg viewBox="0 0 44 44" aria-hidden="true"><Fragment set:html={(MARKS[t.mark] || MARKS.ring)('#0d0d0e')} /></svg></span>
+                  <span class="tag">Photo</span>
+                </>
+              )}
+              <svg class="sk" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d={SK} /></svg>
+            </div>
+            <figcaption>
+              <b class={t.name ? '' : 'todo'}>{t.name || 'Designer name'}</b>
+              <span class="role">{t.role}</span>
+              <span class="sp">{t.sp.map((x) => <span>{x}</span>)}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="human">
+        <div><b>Drawn by a person</b><span>Every concept starts as a hand sketch. No generators, no stock icons.</span></div>
+        <div><b>You own it, legally</b><span>Full copyright transfer. AI‑generated logos generally can't be copyrighted.</span></div>
+        <div><b>One designer, start to finish</b><span>The same person handles your brief, concepts and revisions.</span></div>
+      </div>
+    </div>
+  </section>
+)}

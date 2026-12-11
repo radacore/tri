@@ -1,0 +1,46 @@
+---
+// Manifesto: kata "fine." dicoret seperti editor saat di-scroll, stiker
+// "forgettable" muncul, lalu paragraf menyala kata demi kata.
+---
+<section class="mani" id="mani" aria-label="Manifesto">
+  <div class="pin"><div class="inner">
+    <p class="m1">Most startup logos look <span class="edit"><span class="w">fine.</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 6C20 2 40 9 60 5s30-3 40 1" /></svg><span class="sticker" aria-hidden="true">forgettable</span></span></p>
+    <p class="m2" id="m2">Fine doesn't get remembered, shared or trusted. We design the other kind: marks with a reason behind every curve, built to work on day one and in year ten.</p>
+  </div></div>
+</section>
+<script>
+  (function () {
+    const sec = document.getElementById('mani');
+    const m2 = document.getElementById('m2');
+    if (!sec || !m2) return;
+    const strike = sec.querySelector<SVGPathElement>('.edit path')!;
+    const sticker = sec.querySelector<HTMLElement>('.sticker')!;
+    const fine = sec.querySelector<HTMLElement>('.edit .w')!;
+    const text = m2.textContent || '';
+    m2.setAttribute('aria-label', text.trim());
+    m2.innerHTML = text.trim().split(/\s+/).map((w) => `<span class="wd" aria-hidden="true">${w.replace(/</g, '&lt;')}</span>`).join(' ');
+    const words = [...m2.querySelectorAll('.wd')];
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      strike.style.strokeDashoffset = '0'; sticker.style.transform = 'translateX(-50%) rotate(-6deg) scale(1)';
+      words.forEach((w) => w.classList.add('on')); return;
+    }
+    let last = -1, ticking = false;
+    const run = () => {
+      ticking = false;
+      const r = sec.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - innerHeight));
+      if (Math.abs(p - last) < 0.0005) return; last = p;
+      const a = clamp(p / 0.3), b = clamp((p - 0.28) / 0.14), c = clamp((p - 0.42) / 0.5);
+      strike.style.strokeDashoffset = String(1 - a);
+      fine.style.opacity = String(1 - 0.65 * a);
+      const pop = b < 1 ? b * (1 + 0.25 * Math.sin(b * Math.PI)) : 1;
+      sticker.style.transform = `translateX(-50%) rotate(${-6 + 4 * (1 - b)}deg) scale(${pop})`;
+      const n = Math.round(c * words.length);
+      words.forEach((w, k) => w.classList.toggle('on', k < n));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+    addEventListener('resize', run);
+    run();
+  })();
+</script>

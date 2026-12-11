@@ -1,0 +1,73 @@
+---
+// Brand studio gratis: nama + vibe + warna → logo & mockup langsung.
+// Tombol kirim membuka /order dengan pilihan ini (name, vibe, color).
+---
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Serif+Display&family=Fredoka:wght@700&family=Space+Grotesk:wght@700&family=Instrument+Serif&display=swap" media="print" onload="this.media='all'" />
+<section id="studio" class="rd-sec">
+  <div class="rd-wrap">
+    <div class="rd-head">
+      <p class="rd-kicker">Brand studio · free</p>
+      <h2>See your brand before<br />you <span class="hot">pay a cent.</span></h2>
+      <p class="rd-sub">Name it, pick a vibe and a color, and see it on real things. Your picks become the brief your designer starts from.</p>
+    </div>
+    <div class="studio">
+      <div class="panel">
+        <div class="field"><label class="rd-kicker" for="s-name">Brand name</label><input type="text" id="s-name" maxlength="16" value="Nordlake" autocomplete="off" spellcheck="false" /></div>
+        <div class="field"><div class="lbl"><span class="rd-kicker" id="vl">Vibe</span><button class="linkbtn" id="shuf" type="button">Shuffle ↻</button></div><div class="opts" role="group" aria-labelledby="vl" id="s-v"></div></div>
+        <div class="field"><span class="rd-kicker" id="cl">Color</span><div class="opts" role="group" aria-labelledby="cl" id="s-c"></div></div>
+        <a class="rd-btn rd-btn-ink" id="s-go" href="/order?plan=professional">Send this to a designer <span class="ar" aria-hidden="true">→</span></a>
+        <p class="small">A quick direction, not your final logo. Real concepts are drawn by hand.</p>
+      </div>
+      <div class="view">
+        <div class="canvas" aria-live="polite"><span class="rd-kicker" id="s-tag">Logo</span><div id="s-cv" style="height:100%"></div></div>
+        <div class="thumbs" role="group" aria-label="Mockups" id="s-th"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { MOCKS, SANS, onColor, type Brand } from '../lib/brandmarks';
+
+  const vEl = document.getElementById('s-v'), cEl = document.getElementById('s-c'), th = document.getElementById('s-th');
+  if (vEl && cEl && th) {
+    type Vibe = Omit<Brand, 'name' | 'primary' | 'on' | 'paper' | 'ink' | 'stage'>;
+    const VIBES: Record<string, Vibe> = {
+      Minimal: { font: SANS, weight: 500, ls: -1, mark: 'ring' },
+      Bold: { font: "'Archivo Black',sans-serif", weight: 400, ls: -1.5, mark: 'bolt' },
+      Elegant: { font: "'DM Serif Display',serif", weight: 400, ls: 0, mark: 'mono' },
+      Playful: { font: 'Fredoka,sans-serif', weight: 700, ls: 0, mark: 'sprout' },
+      Technical: { font: "'Space Grotesk',sans-serif", weight: 700, ls: 2, mark: 'orbit', upper: true },
+      Organic: { font: "'Instrument Serif',serif", weight: 400, ls: 0, mark: 'leaf' },
+      Luxe: { font: "'Instrument Serif',serif", weight: 400, ls: 4, mark: 'spark', upper: true },
+    };
+    const COLORS: Record<string, string> = { '#ff4a1c': 'Orange', '#0d0d0e': 'Ink', '#1d4ed8': 'Blue', '#15803d': 'Green', '#7c3aed': 'Purple', '#b45309': 'Amber' };
+    const VIEWS: Record<string, string> = { logo: 'Logo', card: 'Stationery', app: 'App icon', social: 'Social', cup: 'Packaging', sign: 'Storefront' };
+    const st = { name: 'Nordlake', vibe: 'Minimal', color: '#1d4ed8', view: 'logo' };
+    vEl.innerHTML = Object.keys(VIBES).map((v) => `<button type="button" class="opt" data-v="${v}">${v}</button>`).join('');
+    cEl.innerHTML = Object.entries(COLORS).map(([h, n]) => `<button type="button" class="sw" data-c="${h}" aria-label="${n}" style="background:${h}"></button>`).join('') + `<label class="sw custom" aria-label="Custom color"><input type="color" id="s-pick" value="#0ea5e9"></label>`;
+    const brand = (): Brand => ({ name: st.name.trim() || 'Your Brand', ...VIBES[st.vibe], primary: st.color, on: onColor(st.color), paper: '#ffffff', ink: '#0d0d0e', stage: '#efece5' });
+    const render = () => {
+      const b = brand();
+      vEl.querySelectorAll<HTMLElement>('.opt').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === st.vibe)));
+      cEl.querySelectorAll<HTMLElement>('button.sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === st.color)));
+      cEl.querySelector('.custom')!.setAttribute('aria-pressed', String(!(st.color in COLORS)));
+      document.getElementById('s-cv')!.innerHTML = MOCKS[st.view](b);
+      document.getElementById('s-tag')!.textContent = VIEWS[st.view];
+      th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}">${MOCKS[k](b)}</button>`).join('');
+      (document.getElementById('s-go') as HTMLAnchorElement).href = '/order?' + new URLSearchParams({ plan: 'professional', name: b.name, vibe: st.vibe, color: st.color });
+    };
+    document.getElementById('s-name')!.addEventListener('input', (e) => { st.name = (e.target as HTMLInputElement).value; render(); });
+    vEl.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.opt'); if (b) { st.vibe = b.dataset.v!; render(); } });
+    cEl.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button.sw'); if (b) { st.color = b.dataset.c!; render(); } });
+    document.getElementById('s-pick')!.addEventListener('input', (e) => { st.color = (e.target as HTMLInputElement).value; render(); });
+    th.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.thumb'); if (b) { st.view = b.dataset.k!; render(); } });
+    document.getElementById('shuf')!.addEventListener('click', () => {
+      const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+      st.vibe = pick(Object.keys(VIBES).filter((v) => v !== st.vibe));
+      st.color = pick(Object.keys(COLORS).filter((c) => c !== st.color));
+      render();
+    });
+    document.fonts?.ready.then(render);
+    render();
+  }
+</script>

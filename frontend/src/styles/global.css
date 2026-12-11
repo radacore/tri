@@ -4,10 +4,10 @@
 @tailwind utilities;
 
 :root {
-  --primary: #0158FE;
-  --primary-hover: #2177FE;
-  --subtle: #E2E7F9;
-  --dark: #0A0A0A;
+  --primary: #FF4A1C;
+  --primary-hover: #E8410F;
+  --subtle: #F3F1EC;
+  --dark: #0D0D0E;
   --radius-pill: 9999px;
   --radius-card: 20px;
   --radius-image: 16px;
@@ -15,19 +15,19 @@
 
 html { scroll-behavior: smooth; }
 body {
-  font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
-  color: #040815;
-  background: #fff;
+  font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  color: #0D0D0E;
+  background: #FBFAF7;
   -webkit-font-smoothing: antialiased;
 }
 .font-serif-accent { font-family: 'Newsreader', Georgia, serif; font-style: italic; }
-.font-display { font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; }
+.font-display { font-family: 'Instrument Sans', system-ui, sans-serif; letter-spacing: -0.045em; }
 
 ::selection { background: var(--primary); color: #fff; }
 
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #f1f3fa; }
-::-webkit-scrollbar-thumb { background: #c3cde8; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #f3f1ec; }
+::-webkit-scrollbar-thumb { background: #d8d4ca; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
 /* scroll reveal — all 12 homepage sections */
@@ -69,8 +69,8 @@ body {
 .logo-fade-l, .logo-fade-r {
   position: absolute; top: 0; bottom: 0; width: 6rem; z-index: 1; pointer-events: none;
 }
-.logo-fade-l { left: 0; background: linear-gradient(to right, #fff, transparent); }
-.logo-fade-r { right: 0; background: linear-gradient(to left, #fff, transparent); }
+.logo-fade-l { left: 0; background: linear-gradient(to right, #FBFAF7, transparent); }
+.logo-fade-r { right: 0; background: linear-gradient(to left, #FBFAF7, transparent); }
 
 /* vertical collage (2 arah ala ManyPixels) — transform-only */
 @keyframes v-marquee-up { to { transform: translate3d(0, -50%, 0); } }
@@ -143,29 +143,7 @@ body {
 }
 .nav-link:hover::after { transform: scaleX(1); }
 
-/* smart navbar — default pill HITAM; entrance scale dari tengah;
-   scroll turun = mengecil ke tengah + hilang; scroll naik = muncul lagi */
-#site-nav {
-  transform: translate(-50%, 0) translateZ(0);
-  transform-origin: center;
-  /* fill backwards (bukan both): setelah entrance selesai, kontrol kembali
-     ke stylesheet agar class .nav-gone bisa menyembunyikan navbar */
-  animation: nav-in 0.45s cubic-bezier(0.2, 0, 0, 1) 0.1s backwards;
-  will-change: transform, opacity;
-}
-@keyframes nav-in {
-  from { opacity: 0; transform: translate(-50%, 0) translateZ(0) scale(0.5); }
-  to { opacity: 1; transform: translate(-50%, 0) translateZ(0) scale(1); }
-}
-#site-nav.nav-gone {
-  transform: translate(-50%, 0) translateZ(0) scale(0.5);
-  opacity: 0;
-  pointer-events: none;
-}
-/* toggle bahasa di atas pill hitam */
-#site-nav-inner .lang-switch { background-color: rgba(255, 255, 255, 0.12); }
-#site-nav-inner [data-lang-btn][aria-pressed="true"] { background-color: #fff; color: #0a0a0a; }
-#site-nav-inner [data-lang-btn][aria-pressed="false"] { color: rgba(255, 255, 255, 0.6); }
+/* navbar: lihat .rd-nav di redesign.css */
 
 .btn-active:active { transform: scale(.97); }
 .share-btn { display: inline-flex; height: 2.25rem; width: 2.25rem; align-items: center; justify-content: center; border-radius: 9999px; background: #fff; color: #475569; box-shadow: inset 0 0 0 1px rgba(15,23,42,.12); transition: all .2s ease; }
@@ -189,7 +167,7 @@ body {
 .post-body p { margin-top: 1rem; }
 .post-body ul { margin-top: 1rem; list-style: disc; padding-left: 1.5rem; }
 .post-body ol { margin-top: 1rem; list-style: decimal; padding-left: 1.5rem; }
-.post-body a { color: #0158fe; text-decoration: underline; }
+.post-body a { color: #c2360c; text-decoration: underline; }
 .post-body blockquote { border-left: 4px solid #e2e8f0; padding-left: 1rem; font-style: italic; margin-top: 1rem; }
 .btn-active { transition: transform .15s ease, background-color .2s ease, box-shadow .2s ease; }
 
@@ -289,7 +267,7 @@ body {
 
 /* focus ring */
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid rgba(1,88,254,.85);
+  outline: 2px solid rgba(255,74,28,.85);
   outline-offset: 2px;
   border-radius: 6px;
 }

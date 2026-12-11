@@ -11,6 +11,7 @@ const {
   image: imageProp,
 } = Astro.props as Props;
 import '../styles/global.css';
+import '../styles/redesign.css';
 import { API as LP_API_BASE } from '../lib/api';
 const site = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
 // SEO dari admin (site_settings.seo): dibaca saat build agar crawler
@@ -62,7 +63,7 @@ const jsonLd = {
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" data-site-content={imageProp ? undefined : 'media.og_image'} content={ogImage} />
-  <meta name="theme-color" content="#0158FE" />
+  <meta name="theme-color" content="#FBFAF7" />
   {seo.keywords && <meta name="keywords" content={seo.keywords} />}
   {seo.google_verification && <meta name="google-site-verification" content={seo.google_verification} />}
   {seo.bing_verification && <meta name="msvalidate.01" content={seo.bing_verification} />}
@@ -73,13 +74,13 @@ const jsonLd = {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap"
   />
   <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />
   <noscript><style>.reveal, #cta-banner { opacity: 1 !important; transform: none !important; }</style></noscript>
   <script define:vars={{ lpApiBase: LP_API_BASE }}>window.__lpApiBase = lpApiBase;</script>
 </head>
-<body class="bg-white text-slate-900 antialiased">
+<body class="bg-paper text-slate-900 antialiased">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-dark focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white">Skip to main content</a>
   <slot />
   <script>import '../lib/site.ts';</script>

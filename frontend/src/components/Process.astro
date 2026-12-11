@@ -1,0 +1,134 @@
+---
+// "Watch a brand get built": section dipin, kanvas brief → sketsa → konstruksi
+// → warna → mockup digerakkan oleh scroll. Diikuti revisi + isi brand kit.
+const STEPS = [
+  ['Brief', "Five minutes, no discovery call. Who you are, who you're for, who you're up against."],
+  ['Sketch', 'Dozens of directions, drawn by hand by a senior designer. Only the strongest make the cut.'],
+  ['Construct', 'The winner is rebuilt on geometry, so it stays sharp at 16px and on a billboard.'],
+  ['Color & type', 'A palette and typeface picked to stand apart from your competitors, not to follow trends.'],
+  ['Launch', 'Concepts land in your inbox within 48 hours. Your full brand kit ships days later.'],
+];
+---
+<section class="proc" id="how-it-works" aria-label="How it works">
+  <div class="pin"><div class="rd-wrap proc-grid">
+    <div>
+      <p class="rd-kicker">How it works</p>
+      <h2 class="proc-title">Watch a brand<br />get built.</h2>
+      <div class="clock"><b id="hour">Hour 00</b><span>/ 48</span></div>
+      <div class="track"><i id="ptrack"></i></div>
+      <ol class="steps" id="steps">
+        {STEPS.map(([t, d], i) => (
+          <li class={i === 0 ? 'on' : ''}><h3><span class="rd-kicker">{String(i + 1).padStart(2, '0')}</span>{t}</h3><p>{d}</p></li>
+        ))}
+      </ol>
+    </div>
+    <div class="board"><span class="rd-kicker tag">Sample project · Morrow Coffee</span><svg id="cv" viewBox="0 0 600 520" aria-hidden="true"></svg></div>
+  </div></div>
+</section>
+
+<section class="after" aria-label="Revisions and delivery">
+  <div class="rd-wrap after-grid">
+    <div class="rv"><p class="rd-kicker">06 · After hour 48</p><h3>Revisions</h3><p>Unlimited tweak rounds until it feels exactly right. Most projects are final after one or two.</p>
+      <div class="vers" aria-hidden="true"><span>v1</span><i></i><span>v2</span><i></i><span class="ok">Final ✓</span></div></div>
+    <div class="rv"><p class="rd-kicker">07 · Delivery</p><h3>Your full brand kit</h3><p>Vector files, colors, fonts, mockups and a social pack, ready to use the same day.</p>
+      <ul class="kit"><li>SVG</li><li>AI</li><li>EPS</li><li>PDF</li><li>PNG</li><li><b>Aa</b>Fonts</li><li><i style="background:#3b2417"></i><i style="background:#e9a36b"></i><i style="background:#f6e7d0"></i>&nbsp;Colors</li><li>Mockups</li><li>Social pack</li></ul></div>
+  </div>
+</section>
+
+<script>
+  import { MOCKS, SANS, clamp, mix, uid, type Brand } from '../lib/brandmarks';
+
+  const MORROW: Brand = { name: 'Morrow', mark: 'arches', weight: 600, ls: -0.8, primary: '#3b2417', on: '#f6e7d0', paper: '#fffaf2', ink: '#3b2417', stage: '#efe8dc' };
+  const sec = document.getElementById('how-it-works');
+  const cv = document.getElementById('cv');
+  if (sec && cv) {
+    const ARCH = 'M210 300A45 45 0 0 1 300 300A45 45 0 0 1 390 300';
+    const rough = ['M207 303Q212 252 255 254Q297 252 298 301Q304 255 345 256Q388 251 392 305', 'M212 298Q218 258 256 258Q294 259 301 298Q306 258 344 252Q385 258 389 299', 'M300 208q15 1 15 15t-15 14q-14-1-14-15t14-14'];
+    const alts = ['M70 110a26 26 0 1 0 52 0a26 26 0 1 0-52 0M70 110h52', 'M478 136l26-46 26 46z M490 120h28', 'M64 420q14-22 28 0t28 0t28 0', 'M482 396h44v44h-44zM482 440l44-44'];
+    const guides = ['M140 300H460', 'M300 160V350', 'M210 300L300 222L390 300'];
+    const circles: [number, number, number][] = [[255, 300, 45], [345, 300, 45], [255, 300, 32], [345, 300, 32], [300, 222, 15], [300, 222, 28]];
+    const cpath = ([x, y, r]: [number, number, number]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+    const fields = [['Name', 'Morrow'], ['What', 'Specialty coffee roasters'], ['Feels', 'Warm, early, honest'], ['Avoid', 'Beans, cups, steam']];
+    const id = uid('c');
+    cv.innerHTML = `
+    <defs><clipPath id="${id}a"><rect width="400" height="300" rx="18"/></clipPath></defs>
+    <g id="pm">
+      <rect id="bgc" x="130" y="110" width="340" height="320" rx="24" fill="#3b2417" opacity="0"/>
+      <g id="brief"><rect x="150" y="120" width="300" height="236" rx="16" fill="#fff" stroke="#e8e5de"/>
+        <text x="172" y="152" font-family="Geist Mono,monospace" font-size="11" fill="#86837b" letter-spacing=".5">PROJECT BRIEF · #0482</text>
+        ${fields.map(([k, v], i) => `<g class="frow"><text x="172" y="${196 + i * 40}" font-family="Geist Mono,monospace" font-size="11" fill="#86837b">${k.toUpperCase()}</text><text x="236" y="${196 + i * 40}" font-family="${SANS}" font-size="16" font-weight="500" fill="#0d0d0e">${v}</text></g>`).join('')}
+      </g>
+      <g id="sketch" fill="none" stroke="#8b877d" stroke-width="1.6" stroke-linecap="round">
+        ${rough.map((d) => `<path class="sk" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="${d}"/>`).join('')}
+        <g id="alts">${alts.map((d) => `<path class="sk2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="${d}"/>`).join('')}</g>
+      </g>
+      <g id="cons" fill="none" stroke="#ff4a1c" stroke-width="1">
+        ${guides.concat(circles.map(cpath)).map((d) => `<path class="gd" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="${d}"/>`).join('')}
+        <g id="lbls" font-family="Geist Mono,monospace" font-size="10" fill="#ff4a1c" stroke="none" opacity="0">
+          <text x="146" y="292">BASELINE</text><text x="222" y="340">r 45</text><text x="320" y="196">r 15</text><text x="306" y="176">AXIS</text><text x="364" y="340">r 45</text>
+        </g>
+      </g>
+      <path id="arch" d="${ARCH}" fill="none" stroke="#0d0d0e" stroke-width="26" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <circle id="dot" cx="300" cy="222" r="0" fill="#0d0d0e"/>
+      <text id="word" x="300" y="388" text-anchor="middle" font-family="${SANS}" font-size="44" font-weight="600" letter-spacing="-1.5" fill="#f6e7d0">${[...'Morrow'].map((c) => `<tspan opacity="0">${c}</tspan>`).join('')}</text>
+    </g>
+    <g id="sw" font-family="Geist Mono,monospace" font-size="10" fill="#86837b" opacity="0">
+      ${[['#3b2417', 'ESPRESSO'], ['#f6e7d0', 'CREAM'], ['#ff6a2b', 'SUNRISE']].map(([c, n], i) => `<circle cx="508" cy="${168 + i * 52}" r="16" fill="${c}" stroke="#e8e5de"/><text x="486" y="${200 + i * 52}">${n}</text>`).join('')}
+    </g>
+    <g id="mk1" opacity="0"><g clip-path="url(#${id}a)" transform="translate(318 52) scale(.66)">${MOCKS.cup(MORROW).replace('<svg ', '<svg width="400" height="300" ')}</g></g>
+    <g id="mk2" opacity="0"><g clip-path="url(#${id}a)" transform="translate(318 268) scale(.66)">${MOCKS.card(MORROW).replace('<svg ', '<svg width="400" height="300" ')}</g></g>`;
+    const $ = <T extends Element = SVGElement>(s: string) => cv.querySelector(s) as unknown as T;
+    const $$ = <T extends Element = SVGElement>(s: string) => [...cv.querySelectorAll(s)] as unknown as T[];
+    const E = { main: $('#pm'), bgc: $<SVGElement>('#bgc'), brief: $<SVGElement>('#brief'), rows: $$<SVGElement>('#brief .frow'), sketch: $<SVGElement>('#sketch'), sk: $$<SVGElement>('.sk'), alts: $<SVGElement>('#alts'), sk2: $$<SVGElement>('.sk2'), cons: $<SVGElement>('#cons'), gd: $$<SVGElement>('.gd'), lbls: $<SVGElement>('#lbls'), arch: $<SVGElement>('#arch'), dot: $<SVGElement>('#dot'), letters: $$<SVGElement>('#word tspan'), sw: $<SVGElement>('#sw'), mk1: $<SVGElement>('#mk1'), mk2: $<SVGElement>('#mk2') };
+    const css = (el: SVGElement) => (el as unknown as HTMLElement).style;
+    const steps = [...sec.querySelectorAll('#steps li')];
+    const hour = document.getElementById('hour')!, track = document.getElementById('ptrack')!;
+    const ease = (t: number) => 1 - (1 - t) ** 3;
+    let last = -1;
+    const draw = (p: number) => {
+      p = clamp(p); if (Math.abs(p - last) < 0.0005) return; last = p;
+      const L = (i: number) => clamp((p - i * 0.2) / 0.2), l0 = L(0), l1 = L(1), l2 = L(2), l3 = L(3), l4 = L(4);
+      E.rows.forEach((r, k) => (css(r).opacity = String(clamp(1 + l0 * 4.5 - k))));
+      css(E.brief).opacity = String(1 - clamp(l1 * 2.5));
+      css(E.brief).transform = `translateY(${-l1 * 24}px)`;
+      E.sk.forEach((s, k) => (css(s).strokeDashoffset = String(1 - clamp(l1 * 1.7 - k * 0.25))));
+      E.sk2.forEach((s, k) => (css(s).strokeDashoffset = String(1 - clamp(l1 * 1.8 - 0.2 - k * 0.12))));
+      css(E.alts).opacity = String(1 - clamp(l2 * 2.5));
+      const c = ease(clamp(l3 * 2 - 0.6));
+      css(E.sketch).opacity = String((1 - 0.75 * clamp(l2 * 1.5)) * (1 - c));
+      E.gd.forEach((g, k) => (css(g).strokeDashoffset = String(1 - clamp(l2 * 1.6 - k * 0.06))));
+      css(E.lbls).opacity = String(clamp(l2 * 2.5 - 1.2) * (1 - c));
+      css(E.cons).opacity = String(1 - c);
+      css(E.arch).strokeDashoffset = String(1 - ease(clamp(l3 * 2.4)));
+      E.dot.setAttribute('r', String(15 * ease(clamp(l3 * 3 - 0.7))));
+      css(E.bgc).opacity = String(c);
+      E.arch.setAttribute('stroke', mix('#0d0d0e', '#f6e7d0', c));
+      E.dot.setAttribute('fill', mix('#0d0d0e', '#ff6a2b', c));
+      E.letters.forEach((t, k) => t.setAttribute('opacity', String(clamp(l3 * 9 - 4.5 - k * 0.55))));
+      css(E.sw).opacity = String(clamp(l3 * 3 - 1.8) * (1 - clamp(l4 * 3)));
+      const e4 = ease(l4), s = 1 - 0.4 * e4;
+      E.main.setAttribute('transform', `translate(${-118 * e4} ${-6 * e4}) translate(300 270) scale(${s}) translate(-300 -270)`);
+      css(E.mk1).opacity = String(clamp(l4 * 2.2 - 0.2)); css(E.mk1).transform = `translateX(${(1 - ease(clamp(l4 * 1.8))) * 70}px)`;
+      css(E.mk2).opacity = String(clamp(l4 * 2.2 - 0.7)); css(E.mk2).transform = `translateY(${(1 - ease(clamp(l4 * 1.8 - 0.4))) * 60}px)`;
+      const a = clamp(Math.floor(p * 5 - 1e-6), 0, 4);
+      steps.forEach((li, k) => li.classList.toggle('on', k === a));
+      hour.textContent = 'Hour ' + String(Math.round(p * 48)).padStart(2, '0');
+      track.style.transform = `scaleX(${p})`;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sec.classList.add('static'); draw(1);
+    } else {
+      let ticking = false;
+      const run = () => { ticking = false; const r = sec.getBoundingClientRect(); draw(-r.top / (r.height - innerHeight)); };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+      addEventListener('resize', run);
+      run();
+    }
+  }
+  // Revisi v1 → v2 → Final: garis terisi saat terlihat
+  const rvs = document.querySelectorAll('.after .rv');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.3 });
+    rvs.forEach((el) => io.observe(el));
+  } else rvs.forEach((el) => el.classList.add('in'));
+</script>

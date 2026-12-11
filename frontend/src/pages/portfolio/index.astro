@@ -38,8 +38,11 @@ const cards = items.map((p) => portfolioCardHTML(p)).join('');
 <BaseLayout title="Portfolio — BrandingPulse" description="Explore custom logos and brand identities designed by BrandingPulse across SaaS, F&B, fashion, and more.">
   <Navbar />
   <main id="main-content" class="mx-auto max-w-content px-5 pt-32 pb-20">
-    <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Portfolio</p>
-    <h1 class="mt-2 text-4xl font-extrabold tracking-tight">Selected work</h1>
+    <div class="rd-pf-head">
+      <div><p class="rd-kicker">Portfolio{items.length > 0 && <> · {items.length} projects</>}</p>
+      <h1 class="rd-page-title">Selected <em>work</em></h1></div>
+      <a href="/order" class="rd-btn rd-btn-ink">Start my brand <span class="ar" aria-hidden="true">→</span></a>
+    </div>
     <div id="pf-filters" class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter portfolio" hidden={items.length === 0}>
       {filters.map((f, i) => (
         <button
@@ -54,7 +57,7 @@ const cards = items.map((p) => portfolioCardHTML(p)).join('');
     </div>
     <p id="pf-empty" class="mt-10 text-sm text-slate-500" hidden={items.length > 0}>Work is being added — check back soon, or <a href="/contact" class="font-semibold text-primary hover:underline">get in touch</a> for samples.</p>
   </main>
-  <dialog id="pf-lightbox" class="rounded-2xl p-0 backdrop:bg-slate-950/70 max-w-3xl w-[calc(100%-2rem)]">
+  <dialog id="pf-lightbox" class="rd-lightbox rounded-2xl p-0 backdrop:bg-slate-950/70 max-w-3xl w-[calc(100%-2rem)]">
     <div class="relative">
       <img id="pf-lightbox-img" src="" alt="" class="w-full rounded-t-2xl object-cover" />
       <p id="pf-lightbox-cap" class="p-4 font-bold"></p>

@@ -2,10 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
+import Manifesto from '../components/Manifesto.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import CaseStudyCard from '../components/CaseStudyCard.astro';
 import PortfolioGrid from '../components/PortfolioGrid.astro';
-import HowItWorks from '../components/HowItWorks.astro';
+import Process from '../components/Process.astro';
+import Designers from '../components/Designers.astro';
+import Studio from '../components/Studio.astro';
+import Compare from '../components/Compare.astro';
 import PricingTable from '../components/PricingTable.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import FAQ from '../components/FAQ.astro';
@@ -29,6 +33,11 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     <Hero />
     <!-- 02 / CLIENT LOGOS -->
     <ClientLogos />
+    <!-- 02b / MANIFESTO -->
+    <Manifesto />
+    <!-- 02c / PROCESS (how it works) + DESIGNERS -->
+    <Process />
+    <Designers />
     <!-- 03 / CASE STUDIES -->
     {cases.length > 0 && (
     <section id="case-studies" class="reveal mx-auto max-w-content px-5 py-16 sm:py-20">
@@ -48,8 +57,9 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
     )}
     <!-- 05 / PORTFOLIO -->
     <PortfolioGrid />
-    <!-- 06 / HOW IT WORKS -->
-    <div id="how-it-works" class="reveal"><HowItWorks /></div>
+    <!-- 06b / STUDIO + COMPARE -->
+    <Studio />
+    <Compare />
     <!-- 07 / PRICING -->
     <div id="pricing" class="reveal"><PricingTable /></div>
     <!-- 08 / TESTIMONIALS -->
