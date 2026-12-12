@@ -12,7 +12,7 @@ const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
   <div class="rd-wrap">
     <div class="rd-head rd-head-c">
       <p class="rd-kicker" data-site="sections.price_kicker">Pricing</p>
-      <h2 data-site="sections.price_title">One payment. Yours forever.</h2>
+      <h2 data-site="sections.price_title" data-hot="2">One payment. <span class="hot">Yours forever.</span></h2>
       <p class="rd-sub" data-site="sections.price_sub">No subscriptions. You own every file.</p>
     </div>
     <div class="rd-plans">
@@ -36,5 +36,28 @@ const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke
         </article>
       ))}
     </div>
+    <div class="rd-plan-dots" id="plan-dots" aria-hidden="true">{FALLBACK_TIERS.map(() => <i />)}</div>
   </div>
 </section>
+
+<script>
+  // HP: paket ditampilkan sebagai deretan geser, mulai dari paket terpopuler
+  (function () {
+    const row = document.querySelector<HTMLElement>('.rd-plans');
+    const dots = [...document.querySelectorAll<HTMLElement>('#plan-dots i')];
+    if (!row || !dots.length) return;
+    const cards = [...row.children] as HTMLElement[];
+    const mq = matchMedia('(max-width: 760px)');
+    const center = (el: HTMLElement) => el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+    const mark = () => {
+      const mid = row.scrollLeft + row.clientWidth / 2;
+      let k = 0, best = Infinity;
+      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; } });
+      dots.forEach((d, i) => d.classList.toggle('on', i === k));
+    };
+    const start = () => { if (!mq.matches) return; const pop = row.querySelector<HTMLElement>('.pop') || cards[0]; row.scrollLeft = center(pop); mark(); };
+    row.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+    dots.forEach((d, i) => d.addEventListener('click', () => row.scrollTo({ left: center(cards[i]), behavior: 'smooth' })));
+    start(); addEventListener('load', start, { once: true });
+  })();
+</script>

@@ -59,7 +59,17 @@ function isSafeSrc(v: string): boolean {
 export function applySite(s: Settings) {
   document.querySelectorAll("[data-site]").forEach((el) => {
     const v = get(s, el.getAttribute("data-site") || "");
-    if (typeof v === "string" && v !== "") el.textContent = v;
+    if (typeof v !== "string" || v === "") return;
+    // teks sama dengan yang sudah ada: biarkan, supaya animasi kata tidak hilang
+    if ((el.textContent || "").replace(/\s+/g, " ").trim() === v.replace(/\s+/g, " ").trim()) return;
+    const hot = Number(el.getAttribute("data-hot") || 0);
+    if (hot > 0) {
+      // N kata terakhir diberi aksen gradien oranye
+      const w = v.trim().split(/\s+/);
+      const e = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const a = w.slice(0, Math.max(0, w.length - hot)).join(" "), b = w.slice(-hot).join(" ");
+      el.innerHTML = (a ? e(a) + " " : "") + '<span class="hot">' + e(b) + "</span>";
+    } else el.textContent = v;
   });
   // harga dalam cents -> "$49"
   document.querySelectorAll("[data-site-price]").forEach((el) => {

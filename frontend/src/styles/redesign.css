@@ -341,7 +341,7 @@ main .shadow-xl.shadow-primary\/25 { box-shadow: 0 10px 24px -10px rgba(255,74,2
 .proc.static { height: auto; padding: 96px 0; } .proc.static .pin { position: static; height: auto; }
 .proc.static .pb-stage { position: relative; opacity: 1; transform: none; filter: none; } .proc.static .pb-stage:not(:last-child) { display: none; }
 @media (max-width: 960px) {
-  .proc { height: 360vh; }
+  .proc { height: 250vh; }
   .proc-grid { grid-template-columns: 1fr; gap: 14px; }
   .proc-title { font-size: 30px; }
   .clock { margin: 8px 0; } .clock b { font-size: 26px; }
@@ -871,3 +871,31 @@ body, body.bg-paper { background-color: #fff; background-image: none; }
   .rd-hero .lead-m > span { display: block; white-space: nowrap; }
 }
 @media (max-width: 700px) { #sr-title .hot { display: block; } }
+
+/* ---------- judul seragam ---------- */
+#case-studies h2, #portfolio h2, .rd-cta-arc h2 { color: var(--ink); }
+.cs-links { margin-top: 4px; }
+.cs-more { background: transparent; }
+
+/* ---------- proyek pilihan: deretan geser di HP ---------- */
+@media (max-width: 639px) {
+  #case-studies .cs-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-left: -20px; margin-right: -20px; padding: 0 20px 6px; scrollbar-width: none; }
+  #case-studies .cs-grid::-webkit-scrollbar { display: none; }
+  #case-studies .cs-grid > * { flex: 0 0 72vw; scroll-snap-align: center; }
+  #case-studies .cs-grid > * > div:first-child { aspect-ratio: 4 / 3.4; }
+}
+
+/* ---------- paket harga: deretan geser di HP ---------- */
+.rd-plan-dots { display: none; }
+@media (max-width: 760px) {
+  .rd-plans { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -20px; padding: 14px 20px 8px; scrollbar-width: none; align-items: stretch; }
+  .rd-plans::-webkit-scrollbar { display: none; }
+  .rd-plans > .rd-plan { flex: 0 0 82vw; scroll-snap-align: center; padding: 24px; }
+  .rd-plan-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .rd-plan-dots i { width: 7px; height: 7px; border-radius: 99px; background: #d9d5ce; cursor: pointer; transition: width .3s, background .3s; }
+  .rd-plan-dots i.on { width: 22px; background: var(--ink); }
+}
+#case-studies > div:first-child > .cs-links { display: flex; gap: 6px; }
+@media (max-width: 760px) {
+  .rd-plans > .rd-plan { flex-basis: 78vw; opacity: 1 !important; transform: none !important; }
+}

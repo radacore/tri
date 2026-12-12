@@ -19,7 +19,7 @@ const avg = items.length ? (items.reduce((a, t) => a + (Number(t.rating) || 5), 
   <div class="rd-wrap">
     <div class="rd-head">
       <p class="rd-kicker" data-site="sections.rev_kicker">Reviews</p>
-      <h2 data-site="sections.rev_title">What founders say</h2>
+      <h2 data-site="sections.rev_title" data-hot="2">What <span class="hot">founders say</span></h2>
     </div>
 
     <div class="rev-feature">
@@ -66,6 +66,7 @@ const avg = items.length ? (items.reduce((a, t) => a + (Number(t.rating) || 5), 
   const sec = document.querySelector<HTMLElement>('[data-testimonials]');
   const big = document.getElementById('rev-big');
   const track = document.getElementById('rev-track');
+  const setText = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ini = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const st = (r: number) => '★★★★★'.slice(0, Math.max(1, Math.min(5, Number(r) || 5)));
@@ -85,7 +86,7 @@ const avg = items.length ? (items.reduce((a, t) => a + (Number(t.rating) || 5), 
         <figcaption><span class="rev-av">${escapeHTML(ini(t.name))}</span><span><cite>${escapeHTML(t.name)}</cite><small>${escapeHTML(t.role)}</small></span><span class="rev-stars" role="img" aria-label="${t.rating} out of 5 stars">${st(t.rating)}</span></figcaption>
         <i class="rev-bar" aria-hidden="true"></i>`;
       void big.offsetWidth; big.classList.add('on');
-      document.getElementById('rev-i')!.textContent = pad(cur + 1);
+      setText('rev-i', pad(cur + 1));
     }, 260);
   };
   const auto = () => { clearInterval(timer); if (!reduce && list.length > 1) timer = window.setInterval(() => show(cur + 1), 7000); };
@@ -111,9 +112,9 @@ const avg = items.length ? (items.reduce((a, t) => a + (Number(t.rating) || 5), 
     }
     list = fresh;
     sec?.removeAttribute('hidden');
-    document.getElementById('rev-n')!.textContent = pad(list.length);
-    document.getElementById('rev-avg')!.textContent = (list.reduce((a, t) => a + (Number(t.rating) || 5), 0) / list.length).toFixed(1);
-    document.getElementById('rev-from')!.textContent = `average from ${list.length} review${list.length === 1 ? '' : 's'}`;
+    setText('rev-n', pad(list.length));
+    setText('rev-avg', (list.reduce((a, t) => a + (Number(t.rating) || 5), 0) / list.length).toFixed(1));
+    setText('rev-from', `average from ${list.length} review${list.length === 1 ? '' : 's'}`);
     if (track) track.innerHTML = list.map((t) => card(t, false)).join('') + list.map((t) => card(t, true)).join('');
     big?.classList.add('on');
     auto();
