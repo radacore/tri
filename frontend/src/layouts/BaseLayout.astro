@@ -4,11 +4,17 @@ interface Props {
   description?: string;
   /** og:image khusus halaman (case study, blog). Path relatif diabsolutkan. */
   image?: string;
+  /** true = halaman tidak diindeks (404, halaman utilitas). */
+  noindex?: boolean;
+  /** Remah roti untuk schema BreadcrumbList, tanpa Home (ditambahkan otomatis). */
+  breadcrumbs?: { name: string; path: string }[];
 }
 const {
   title: titleProp,
   description: descProp,
   image: imageProp,
+  noindex = false,
+  breadcrumbs: crumbsProp,
 } = Astro.props as Props;
 import '../styles/global.css';
 import '../styles/redesign.css';
@@ -28,19 +34,72 @@ try {
 // Nilai kosong dari admin harus jatuh ke fallback: pakai ||, bukan ??,
 // karena site_settings.seo menyimpan string kosong saat field dikosongkan.
 const title =
-  titleProp || seo.default_title || 'BrandingPulse | Logo & Brand Identity in 48 Hours';
+  titleProp || seo.default_title || 'Logo & Brand Identity Design in 48 Hours | BrandingPulse';
 const description =
   descProp || seo.default_description ||
-  'Custom logo & brand identity. From $150, designed by hand, ready in 48 hours.';
+  'Custom logo and brand identity design for startups, drawn by hand by a senior designer. Logo in 48 hours, full identity in days, from $150. You own every file.';
 const absolute = (u: string) => (/^https?:\/\//i.test(u) ? u : site + (u.startsWith('/') ? u : `/${u}`));
 const ogImage = imageProp ? absolute(imageProp) : seo.og_image ? absolute(seo.og_image) : `${site}/og-cover.jpg?v=2`;
 const safeGaId = typeof seo.ga_id === 'string' && /^(G|UA|AW|DC)-[A-Z0-9-]+$/i.test(seo.ga_id.trim()) ? seo.ga_id.trim() : '';
 const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/' || pathname === '';
+const org = {
+  '@type': 'Organization',
+  '@id': `${site}/#organization`,
+  name: 'BrandingPulse',
+  url: `${site}/`,
+  logo: `${site}/logo.svg`,
+  email: 'hello@brandingpulse.co',
+  description: 'Custom logo and brand identity design studio for startups and small businesses.',
+};
+// Paket harus sama dengan PricingTable.astro.
+const service = {
+  '@type': 'ProfessionalService',
+  '@id': `${site}/#service`,
+  name: 'BrandingPulse',
+  url: `${site}/`,
+  image: `${site}/og-cover.jpg`,
+  priceRange: '$150 - $572',
+  areaServed: 'Worldwide',
+  parentOrganization: { '@id': `${site}/#organization` },
+  serviceType: ['Logo design', 'Brand identity design', 'Visual identity design'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Logo and brand identity packages',
+    itemListElement: [
+      ['Logo', 150, 'One custom logo concept, 2 revisions, brand color and source files. Delivered in 48 hours.'],
+      ['Logo & Visual Identity', 256, 'Two logo concepts, unlimited revisions, fonts, mockups, stationery and source files. Delivered in 5 days.'],
+      ['Logo & Brand Identity', 572, 'Three logo concepts, brand guidelines, brand pattern, social media kit and 10-15 mockups. Delivered in 2-3 weeks.'],
+    ].map(([name, price, description]) => ({
+      '@type': 'Offer',
+      name,
+      description,
+      price: String(price),
+      priceCurrency: 'USD',
+      url: `${site}/order/`,
+      itemOffered: { '@type': 'Service', name: `${name} design` },
+    })),
+  },
+};
+const crumbs = !isHome && crumbsProp && crumbsProp.length
+  ? {
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Home', path: '/' }, ...crumbsProp].map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: absolute(c.path),
+      })),
+    }
+  : null;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', name: 'BrandingPulse', url: site, logo: `${site}/logo.svg` },
-    { '@type': 'WebSite', name: 'BrandingPulse', url: site },
+    org,
+    { '@type': 'WebSite', '@id': `${site}/#website`, name: 'BrandingPulse', url: `${site}/`, publisher: { '@id': `${site}/#organization` } },
+    ...(isHome ? [service] : []),
+    ...(crumbs ? [crumbs] : []),
   ],
 };
 ---
@@ -50,14 +109,18 @@ const jsonLd = {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={site + Astro.url.pathname} />
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={site + pathname} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BrandingPulse" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={site + Astro.url.pathname} />
   {/* Halaman yang punya gambar sendiri tidak boleh ditimpa og_image dari settings saat hidrasi. */}
   <meta property="og:image" data-site-content={imageProp ? undefined : 'media.og_image'} content={ogImage} />
+  {!imageProp && !seo.og_image && <meta property="og:image:width" content="1200" />}
+  {!imageProp && !seo.og_image && <meta property="og:image:height" content="630" />}
+  <meta property="og:image:alt" content={title} />
   {seo.twitter_handle && <meta name="twitter:site" content={'@' + seo.twitter_handle.replace(/^@/, '')} />}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />

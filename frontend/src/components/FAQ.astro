@@ -7,7 +7,13 @@ const faqs = [
   { qk: 'faq.q5', q: 'How do revisions work?', ak: 'faq.a5', a: 'Reply with notes and we turn a new round around fast, usually the same day. Professional includes unlimited rounds for 7 days.' },
   { qk: 'faq.q6', q: 'Can you match my existing brand?', ak: 'faq.a6', a: 'Absolutely. Share your colors, fonts, or references in the brief and we design within (or evolve) your system.' },
 ];
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}).replace(/</g, '\\u003c');
 ---
+<script type="application/ld+json" set:html={faqLd} />
 <section class="rd-sec rd-faq reveal">
   <div class="rd-wrap rd-faq-grid">
   <div class="rd-head">

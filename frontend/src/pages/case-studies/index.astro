@@ -6,7 +6,7 @@ import { DEMO_CONTENT, FALLBACK_CASES, fetchList, type CaseStudy } from '../../l
 const { ok, items } = await fetchList<CaseStudy>('/case-studies?limit=100');
 const cases: CaseStudy[] = ok ? items : DEMO_CONTENT ? FALLBACK_CASES : [];
 ---
-<BaseLayout title="Case Studies | BrandingPulse">
+<BaseLayout title="Brand Identity Case Studies | BrandingPulse" description="See how BrandingPulse took real brands from brief to finished logo and identity: the problem, the process and the results." breadcrumbs={[{ name: "Case Studies", path: "/case-studies/" }]}>
   <Navbar />
   <main class="mx-auto max-w-content px-5 pt-32 pb-20">
     <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary" data-site="sections.cases_kicker">Case studies</p>

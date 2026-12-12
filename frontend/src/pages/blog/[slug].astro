@@ -45,6 +45,20 @@ const desc = plain(post?.content).slice(0, 160) || fb.excerpt;
 const rawIsoDate = String(post?.published_at || post?.created_at || fb.date || '').slice(0, 10);
 const date = fmtDate(rawIsoDate);
 const body = post?.content || '';
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
+// Schema artikel: hanya untuk artikel yang benar-benar ada di database.
+const articleLd = post ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description: desc,
+  datePublished: post.published_at || post.created_at || undefined,
+  dateModified: post.updated_at || post.published_at || post.created_at || undefined,
+  image: cover ? (/^https?:/i.test(cover) ? cover : siteUrl + cover) : `${siteUrl}/og-cover.jpg`,
+  mainEntityOfPage: `${siteUrl}/blog/${slug}/`,
+  author: { '@type': 'Organization', name: 'BrandingPulse', url: `${siteUrl}/` },
+  publisher: { '@id': `${siteUrl}/#organization` },
+}).replace(/</g, '\\u003c') : '';
 
 const SHARE_BTNS = [
   { k: 'x', label: 'Share on X', svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.4l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2zm-1.1 17.8h1.7L7.6 3.9H5.8l12 16z"/></svg>' },
@@ -54,7 +68,8 @@ const SHARE_BTNS = [
   { k: 'copy', label: 'Copy link', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>' },
 ];
 ---
-<BaseLayout title={`${title} | BrandingPulse Blog`} description={desc} image={cover}>
+<BaseLayout title={`${title} | BrandingPulse Blog`} description={desc} image={cover} breadcrumbs={[{ name: "Blog", path: "/blog/" }, { name: title, path: `/blog/${slug}/` }]}>
+  {articleLd && <script type="application/ld+json" set:html={articleLd} />}
   <Navbar />
   <main id="main-content" data-slug={String(slug)} data-has-body={body ? '1' : '0'} class="mx-auto max-w-3xl px-5 pt-32 pb-20">
     {cover && <img id="post-cover" src={cover} alt={title} width="1200" height="675" class="w-full object-cover" style="border-radius:16px" />}

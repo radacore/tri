@@ -35,7 +35,7 @@ if (categories.length === 0) categories = categoriesFrom(items);
 const filters = ['All', ...categories];
 const cards = items.map((p) => portfolioCardHTML(p)).join('');
 ---
-<BaseLayout title="Portfolio | BrandingPulse" description="Explore custom logos and brand identities designed by BrandingPulse across SaaS, F&B, fashion, and more.">
+<BaseLayout title="Logo & Brand Identity Portfolio | BrandingPulse" breadcrumbs={[{ name: "Portfolio", path: "/portfolio/" }]} description="Explore custom logos and brand identities designed by BrandingPulse across SaaS, F&B, fashion, and more.">
   <Navbar />
   <main id="main-content" class="mx-auto max-w-content px-5 pt-32 pb-20">
     <div class="rd-pf-head">
