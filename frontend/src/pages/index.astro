@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ClientLogos from '../components/ClientLogos.astro';
 import CaseStudyCard from '../components/CaseStudyCard.astro';
+import PortfolioGrid from '../components/PortfolioGrid.astro';
 import Process from '../components/Process.astro';
 import Designers from '../components/Designers.astro';
 import Studio from '../components/Studio.astro';
@@ -45,7 +46,6 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
         </div>
         <div class="cs-links flex flex-wrap justify-center gap-2">
           <a href="/case-studies" data-site="sections.cases_all" class="btn-active rounded-full bg-white px-5 py-2.5 text-sm font-bold ring-1 ring-slate-200 hover:ring-primary hover:text-primary">All projects →</a>
-          <a href="/portfolio" class="cs-more btn-active rounded-full px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-primary">Full portfolio →</a>
         </div>
       </div>
       <div class="cs-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
@@ -55,6 +55,8 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
       </div>
     </section>
     )}
+    <!-- 05 / PORTFOLIO -->
+    <PortfolioGrid />
     <!-- 05b / MANIFESTO -->
     <Manifesto />
     <!-- 06 / PROCESS (how it works) + DESIGNERS -->

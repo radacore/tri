@@ -899,3 +899,51 @@ body, body.bg-paper { background-color: #fff; background-image: none; }
 @media (max-width: 760px) {
   .rd-plans > .rd-plan { flex-basis: 78vw; opacity: 1 !important; transform: none !important; }
 }
+@media (max-width: 700px) {
+  /* manifesto di HP: teks diletakkan lebih atas supaya tidak ada layar kosong saat masuk */
+  .mf-pin { place-items: start center; padding-top: calc(var(--nav-h) + 9vh); }
+}
+@media (max-width: 700px) {
+  .mf-pin { padding-top: calc(var(--nav-h) + 3vh); }
+  .mf-c { transform: none; }
+  .mf-p { text-wrap: balance; }
+}
+
+/* ---------- kepadatan: jarak lebih rapat, konten lebih lebar ---------- */
+:root { --fs-h2: clamp(30px, 3.5vw, 48px); --sec-y: clamp(56px, 6vw, 84px); }
+.rd-wrap { width: min(1280px, 100% - 32px); }
+.max-w-content { max-width: 1280px; }
+.rd-sec, #work-reel, #studio, #testimonials, #inside { padding-block: var(--sec-y) !important; }
+#case-studies { padding-top: var(--sec-y) !important; padding-bottom: 20px !important; }
+#portfolio { padding-top: 40px !important; padding-bottom: var(--sec-y) !important; }
+#pricing > section, #faq > section { padding-block: var(--sec-y) !important; }
+.rd-cta-arc { padding-bottom: var(--sec-y) !important; }
+.rd-head { margin-bottom: clamp(28px, 3vw, 40px); gap: 12px; max-width: 860px; }
+.sr-viewport, .ins-grid { margin-top: clamp(24px, 3vw, 40px); }
+#case-studies .cs-grid, #pf-grid { margin-top: 24px; }
+.mf { height: 300vh; }
+.proc { height: 380vh; }
+@media (max-width: 700px) {
+  .mf { height: 280vh; }
+  .rd-wrap { width: calc(100% - 32px); }
+  #case-studies, #portfolio { padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (max-width: 700px) {
+  #case-studies .cs-grid { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  /* isi paket: kartu kecil 2 kolom supaya lebih padat */
+  .ins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .ins-tile.w2 { grid-column: span 2 !important; }
+  .ins-tile { border-radius: 18px; }
+  .ins-tile:not(.w2) .ins-art { aspect-ratio: 1 / .82; }
+  .ins-tile:not(.w2) .ins-txt { padding: 12px 12px 14px; }
+  .ins-tile:not(.w2) .ins-txt .n { display: none; }
+  .ins-tile:not(.w2) .ins-txt h3 { font-size: 15px; line-height: 1.25; }
+  .ins-tile:not(.w2) .ins-txt p { font-size: 12.5px; line-height: 1.4; }
+}
+@media (max-width: 760px) {
+  .rd-plans { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 700px) {
+  .ins-grid > .ins-tile:nth-child(6) { grid-column: span 2; }
+  .ins-grid > .ins-tile:nth-child(6) .ins-art { aspect-ratio: 2 / .7; }
+}
