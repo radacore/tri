@@ -1,97 +1,176 @@
 ---
-// Manifesto "dinding logo kembar": satu layar, diputar otomatis saat terlihat.
-// 1. Dinding penuh logo template abu-abu yang berdenyut serempak.
-// 2. Tiga label menyorot bagian yang sama di SEMUA logo: lingkaran, huruf, gradasi.
-// 3. Satu logo keluar dari irama, berubah jadi tanda oranye "Yours.", sisanya meredup.
-// 4. Judul berganti dan paragraf penutup muncul kata demi kata.
-import { MARKS } from '../lib/brandmarks';
-
-const STAR = `<svg viewBox="0 0 44 44" aria-hidden="true">${MARKS.spark('#ffffff')}</svg>`;
-const FULL = "Most startup logos look the same. Same circle, same font, same gradient. Yours shouldn't. We design marks with a reason behind every curve, built to stand out on day one and still work in year ten.";
+// "Most startup logos look the same." Konsep kritik & gambar ulang:
+// 1. Logo template muncul, tiga anotasi tipis menandai masalahnya.
+// 2. Logo template memudar, garis konstruksi biru tergambar (grid, lingkaran, diagonal).
+// 3. Di atas grid itu terbentuk logo khas "Yours."; judul berganti "Yours shouldn't."
 ---
-<section class="mx" id="mani" aria-label={FULL}>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs><linearGradient id="mx-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3c1f8" /><stop offset="1" stop-color="#0158fe" /></linearGradient></defs>
-  </svg>
-  <div class="mx-wall" id="mx-wall" aria-hidden="true"></div>
-  <div class="mx-you" id="mx-you" aria-hidden="true"><span class="mx-you-t"><Fragment set:html={STAR} /></span><b>Yours.</b></div>
+<section id="mani" class="mc" aria-labelledby="mc-h">
+  <div class="mc-in">
+    <p class="mc-kicker">The problem</p>
+    <h2 id="mc-h" class="mc-h">
+      <span class="l a">Most startup logos look the same.</span>
+      <span class="l b" aria-hidden="true">Yours shouldn't.</span>
+    </h2>
 
-  <div class="mx-c" aria-hidden="true">
-    <div class="mx-hs">
-      <h2 class="mx-h a">Most startup logos<br />look <span class="g">the same.</span></h2>
-      <h2 class="mx-h b">Yours <span class="hot">shouldn't.</span></h2>
+    <div class="mc-stage" aria-hidden="true">
+      <svg viewBox="0 0 520 300">
+        <defs>
+          <linearGradient id="mc-tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3cad6" /><stop offset="1" stop-color="#eceff4" /></linearGradient>
+          <linearGradient id="mc-ya" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f7bf8" /><stop offset="1" stop-color="#a3c1f8" /></linearGradient>
+          <linearGradient id="mc-yb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5c97f9" /><stop offset="1" stop-color="#b9d0fa" /></linearGradient>
+          <linearGradient id="mc-yg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f7bf8" /><stop offset="1" stop-color="#a3c1f8" /></linearGradient>
+        </defs>
+
+        <!-- logo template -->
+        <g class="tpl">
+          <circle cx="190" cy="150" r="44" fill="url(#mc-tg)" />
+          <path d="M166 160c10-20 30-30 50-24-14 2-26 10-34 26" fill="#fff" opacity=".9" />
+          <text x="248" y="163" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#9aa1ad">Brandly</text>
+        </g>
+
+        <!-- anotasi -->
+        <g class="cl c1"><circle cx="170" cy="120" r="3.5" /><path pathLength="1" d="M170 120L124 62H40" /><text x="40" y="50">Stock icon</text></g>
+        <g class="cl c2"><circle cx="336" cy="172" r="3.5" /><path pathLength="1" d="M336 172L376 236H480" /><text x="480" y="258" text-anchor="end">Default font</text></g>
+        <g class="cl c3"><circle cx="208" cy="186" r="3.5" /><path pathLength="1" d="M208 186L176 240H40" /><text x="40" y="262">Trendy gradient</text></g>
+
+        <!-- konstruksi -->
+        <g class="gd">
+          <path pathLength="1" d="M146 52V248" /><path pathLength="1" d="M234 52V248" />
+          <path pathLength="1" d="M96 106H424" /><path pathLength="1" d="M96 194H424" />
+          <path pathLength="1" d="M96 150H424" class="mid" />
+          <path pathLength="1" d="M146 106L234 194M234 106L146 194" />
+          <circle pathLength="1" cx="190" cy="150" r="44" />
+          <circle pathLength="1" cx="190" cy="150" r="22" />
+        </g>
+        <g class="dim"><path d="M146 262H234M146 257v10M234 257v10" /><text x="190" y="284" text-anchor="middle">1 : 1 grid</text></g>
+
+        <!-- hasil -->
+        <g class="yo">
+          <g class="ys"><path d="M190 152V182" stroke="#1d2340" stroke-width="20" stroke-linecap="round" /></g>
+          <g class="ya"><path d="M162 122L190 150" stroke="#ff5b3a" stroke-width="20" stroke-linecap="round" /></g>
+          <g class="yb"><path d="M218 122L190 150" stroke="#ffb23f" stroke-width="20" stroke-linecap="round" /></g>
+          <circle class="yh" cx="190" cy="117" r="10" fill="#1d2340" />
+          <text x="256" y="160" class="wm">Yours<tspan class="per">.</tspan></text>
+          <text x="258" y="184" class="sub">Brand mark · Final</text>
+        </g>
+      </svg>
     </div>
-    <div class="mx-chips"><span data-k="1">Same circle.</span><span data-k="2">Same font.</span><span data-k="3">Same gradient.</span></div>
-    <p class="mx-p" id="mx-p">We design marks with a reason behind every curve, built to stand out on day one and still work in year ten.</p>
+
+    <ul class="mc-pr">
+      <li><span>01</span>A reason behind every curve</li>
+      <li><span>02</span>Stands out on day one</li>
+      <li><span>03</span>Still works in year ten</li>
+    </ul>
   </div>
-  <button type="button" class="mx-replay" id="mx-replay" aria-label="Replay animation">↻ Replay</button>
 </section>
 
+<style is:global>
+  .mc { position: relative; padding: clamp(72px, 9vw, 120px) 20px; background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .mc-in { max-width: 1000px; margin: 0 auto; display: grid; justify-items: center; text-align: center; }
+  .mc-kicker { margin: 0 0 18px; font: 600 12px/1 'Instrument Sans', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .mc-h { display: grid; margin: 0; font-family: var(--rd-display); font-weight: 400 !important; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.06; letter-spacing: -.045em; color: var(--ink); }
+  .mc-h .l { grid-area: 1 / 1; transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1), filter .6s; }
+  .mc-h .b { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  .mc.craft .mc-h .a { opacity: 0; transform: translateY(-14px); filter: blur(6px); }
+  .mc.craft .mc-h .b { opacity: 1; transform: none; filter: none; }
+
+  .mc-stage { width: min(100%, 700px); margin: clamp(28px, 4vw, 48px) 0 clamp(20px, 3vw, 32px); }
+  .mc-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* template */
+  .mc .tpl { opacity: 0; transform: translateY(8px); transform-box: fill-box; transition: opacity .6s, transform .6s, filter .6s; }
+  .mc.in .tpl { opacity: 1; transform: none; }
+  .mc.strip .tpl { opacity: .14; filter: blur(1.5px); }
+  .mc.craft .tpl { opacity: 0; }
+
+  /* anotasi */
+  .mc .cl circle { fill: #e03131; opacity: 0; transition: opacity .3s; }
+  .mc .cl path { fill: none; stroke: #e03131; stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .6s ease; }
+  .mc .cl text { font: 500 15px 'Instrument Sans', sans-serif; fill: #c92a2a; opacity: 0; transition: opacity .4s; }
+  .mc.in .cl circle { opacity: 1; } .mc.in .cl path { stroke-dashoffset: 0; } .mc.in .cl text { opacity: 1; }
+  .mc.in .c1 * { transition-delay: .6s; } .mc.in .c1 text { transition-delay: 1.05s; }
+  .mc.in .c2 * { transition-delay: 1.1s; } .mc.in .c2 text { transition-delay: 1.55s; }
+  .mc.in .c3 * { transition-delay: 1.6s; } .mc.in .c3 text { transition-delay: 2.05s; }
+  .mc.strip .cl * { opacity: 0 !important; transition: opacity .4s !important; }
+
+  /* konstruksi */
+  .mc .gd * { fill: none; stroke: #0158fe; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; transition: stroke-dashoffset 1.1s cubic-bezier(.6,0,.2,1), opacity .8s; }
+  .mc .gd .mid { stroke-dasharray: .01 .015; stroke-dashoffset: 0; opacity: 0; }
+  .mc.strip .gd .mid { opacity: .85; transition-delay: .3s; }
+  .mc.craft .gd .mid { opacity: .22; }
+  .mc.strip .gd * { stroke-dashoffset: 0; }
+  .mc.strip .gd :nth-child(2) { transition-delay: .08s; } .mc.strip .gd :nth-child(3) { transition-delay: .16s; } .mc.strip .gd :nth-child(4) { transition-delay: .24s; }
+  .mc.strip .gd :nth-child(6) { transition-delay: .4s; } .mc.strip .gd :nth-child(7) { transition-delay: .55s; } .mc.strip .gd :nth-child(8) { transition-delay: .7s; }
+  .mc.craft .gd * { opacity: .22; }
+  .mc .dim path { fill: none; stroke: #0158fe; stroke-width: 1; }
+  .mc .dim text { font: 500 12px 'Instrument Sans', sans-serif; fill: #0158fe; letter-spacing: .04em; }
+  .mc .dim { opacity: 0; transition: opacity .5s; }
+  .mc.strip .dim { opacity: .8; transition-delay: .9s; }
+  .mc.craft .dim { opacity: .35; }
+
+  /* hasil */
+  .mc .yo .ya, .mc .yo .yb, .mc .yo .ys, .mc .yo .yh { opacity: 0; transition: opacity .3s, transform .9s cubic-bezier(.3,1.5,.5,1); }
+  .mc .yo .ys { transform: translateY(24px); transition-timing-function: ease, cubic-bezier(.2,.8,.2,1); }
+  .mc .yo .ya { transform: rotate(-80deg); transform-origin: 190px 150px; transition-delay: .25s; }
+  .mc .yo .yb { transform: rotate(80deg); transform-origin: 190px 150px; transition-delay: .32s; }
+  .mc .yo .yh { transform: scale(0); transform-origin: 190px 117px; transition-delay: .6s; }
+  .mc .yo .wm { font-family: var(--rd-display); font-weight: 500; font-size: 44px; letter-spacing: -1.8px; fill: var(--ink); opacity: 0; transform: translateX(-10px); transform-box: fill-box; transition: opacity .6s .7s, transform .7s .7s cubic-bezier(.2,.8,.2,1); }
+  .mc .yo .wm .per { fill: #ff5b3a; }
+  .mc .yo .sub { font: 500 11px 'Instrument Sans', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; fill: #8a91a0; opacity: 0; transition: opacity .6s 1s; }
+  .mc.craft .yo .ya, .mc.craft .yo .yb, .mc.craft .yo .ys, .mc.craft .yo .yh { opacity: 1; transform: none; }
+  .mc.craft .yo .wm { opacity: 1; transform: none; }
+  .mc.craft .yo .sub { opacity: 1; }
+
+  .mc-pr { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; margin: 0; padding: 0; list-style: none; opacity: 0; transform: translateY(8px); transition: opacity .7s 1.1s, transform .7s 1.1s; }
+  .mc-pr li { display: grid; justify-items: center; gap: 8px; padding: 2px clamp(18px, 3vw, 40px); font-family: var(--rd-display); font-size: clamp(15px, 1.25vw, 18px); letter-spacing: -.01em; color: var(--ink); }
+  .mc-pr li + li { border-left: 1px solid var(--line); }
+  .mc-pr span { font: 500 11px/1 'Instrument Sans', sans-serif; letter-spacing: .12em; color: var(--accent); }
+  .mc.seen .mc-pr { opacity: 1; transform: none; }
+  .mc-stage, .mc-h { transition: opacity .45s ease; }
+  .mc.fade .mc-stage, .mc.fade .mc-h { opacity: 0; }
+  .mc.reset *, .mc.reset *::before { transition: none !important; }
+
+  @media (max-width: 700px) {
+    .mc-pr { grid-template-columns: auto; justify-content: center; gap: 0; border-top: 1px solid var(--line); }
+    .mc-pr li + li { border-left: 0; }
+    .mc-pr li { grid-template-columns: 30px auto; justify-items: start; align-items: baseline; gap: 6px; padding: 13px 4px; border-bottom: 1px solid var(--line); font-size: 16px; }
+    .mc .yo .sub { font-size: 13px; }
+    .mc-stage { width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; }
+    .mc .cl text { font-size: 19px; }
+    .mc .dim text { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mc *, .mc *::before { transition: none !important; } }
+</style>
+
 <script>
-  (function () {
-    const sec = document.getElementById('mani');
-    const wall = document.getElementById('mx-wall');
-    const you = document.getElementById('mx-you');
-    const para = document.getElementById('mx-p');
-    if (!sec || !wall || !you || !para) return;
-
-    // logo template: lingkaran + dua garis "nama brand"
-    const TILE = '<svg viewBox="0 0 80 80"><circle class="c" cx="40" cy="32" r="13"/><rect class="f" x="22" y="52" width="36" height="5" rx="2.5"/><rect class="f f2" x="28" y="61" width="24" height="4" rx="2"/></svg>';
-    const build = () => {
-      const m = innerWidth < 700;
-      const size = m ? 62 : 92, gap = m ? 10 : 14;
-      const cols = Math.ceil((sec.clientWidth + gap) / (size + gap)) + 1;
-      const rows = Math.ceil((sec.clientHeight + gap) / (size + gap)) + 1;
-      wall.style.setProperty('--s', size + 'px'); wall.style.setProperty('--gap', gap + 'px');
-      wall.style.gridTemplateColumns = `repeat(${cols}, var(--s))`;
-      wall.innerHTML = Array.from({ length: cols * rows }, (_, i) => `<span class="mx-t" style="--r:${Math.floor(i / cols)};--cc:${i % cols}">${TILE}</span>`).join('');
-      // pilih logo "pemberontak": kanan bawah teks, tetap di dalam layar
-      const sr = sec.getBoundingClientRect();
-      const tx = sec.clientWidth * (m ? 0.7 : 0.82), ty = sec.clientHeight * (m ? 0.86 : 0.72);
-      let best = Infinity, hero: HTMLElement | null = null;
-      wall.querySelectorAll<HTMLElement>('.mx-t').forEach((t) => {
-        const b = t.getBoundingClientRect();
-        const d = Math.hypot(b.left - sr.left + b.width / 2 - tx, b.top - sr.top + b.height / 2 - ty);
-        if (d < best) { best = d; hero = t; }
-      });
-      if (hero) {
-        const h = hero as HTMLElement, b = h.getBoundingClientRect();
-        h.classList.add('rebel');
-        you.style.left = b.left - sr.left + b.width / 2 + 'px';
-        you.style.top = b.top - sr.top + b.height / 2 + 'px';
-        you.style.setProperty('--s', size + 'px');
-      }
-    };
-
-    para.innerHTML = (para.textContent || '').trim().split(/\s+/).map((w) => `<span class="wd">${w.replace(/</g, '&lt;')}</span>`).join(' ');
-    const words = [...para.querySelectorAll<HTMLElement>('.wd')];
-
-    const STEPS: [number, string][] = [[50, 'in'], [700, 'h1'], [1700, 's1'], [2500, 's2'], [3300, 's3'], [4500, 'glitch'], [5200, 'break'], [5600, 'h2']];
+  // Diputar terus selama bagian ini terlihat; berhenti saat discroll keluar.
+  const sec = document.getElementById('mani');
+  if (sec) {
+    const steps: [string, number][] = [['in', 50], ['strip', 3300], ['craft', 4900], ['done', 6000]];
+    const CYCLE = 9500;
     let timers: number[] = [];
-    const reset = () => {
-      timers.forEach(clearTimeout); timers = [];
-      sec.className = 'mx';
-      words.forEach((w) => w.classList.remove('on'));
+    let loop = 0;
+    let first = true;
+    const run = () => {
+      sec.classList.add('reset');
+      sec.classList.remove('in', 'strip', 'craft', 'done');
+      void sec.offsetWidth;
+      sec.classList.remove('reset', 'fade');
+      timers = steps.map(([c, t]) => window.setTimeout(() => { sec.classList.add(c); if (c === 'craft') sec.classList.add('seen'); }, t));
     };
     const play = () => {
-      reset();
-      void sec.offsetWidth;
-      STEPS.forEach(([t, c]) => timers.push(window.setTimeout(() => sec.classList.add(c), t)));
-      words.forEach((w, i) => timers.push(window.setTimeout(() => w.classList.add('on'), 6100 + i * 70)));
-      timers.push(window.setTimeout(() => sec.classList.add('done'), 6400 + words.length * 70));
+      timers.forEach(clearTimeout);
+      if (first) { first = false; run(); return; }
+      sec.classList.add('fade');
+      timers = [window.setTimeout(run, 480)];
     };
-
-    build();
-    let rw = innerWidth;
-    addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; const st = sec.className; build(); sec.className = st; } }, { passive: true });
-
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sec.classList.add('in', 'h1', 's1', 's2', 's3', 'break', 'h2', 'done', 'still');
-      words.forEach((w) => w.classList.add('on'));
-      return;
+    const stop = () => { timers.forEach(clearTimeout); clearInterval(loop); loop = 0; };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) sec.classList.add('in', 'strip', 'craft', 'done', 'seen');
+    else {
+      new IntersectionObserver((es) => {
+        if (es[0].isIntersecting) { if (!loop) { play(); loop = window.setInterval(play, CYCLE); } }
+        else { stop(); }
+      }, { threshold: 0.35 }).observe(sec);
     }
-    let played = false;
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { threshold: 0.55 }).observe(sec);
-    document.getElementById('mx-replay')!.addEventListener('click', play);
-  })();
+  }
 </script>

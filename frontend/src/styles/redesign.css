@@ -1438,3 +1438,58 @@ main h3, .rd-plan h3, .after-grid h3, .rd-guar h3, .steps h3, .rd-cta-arc .why d
   .rv.in .ver.v3 { transform: translateX(104%) translateY(4px) rotate(5deg); }
   .zn small { display: none; }
 }
+
+/* hero: gambar lebih besar mengisi ruang di bawah angka (permintaan 12 Des) */
+@media (max-width: 700px) {
+  .rd-hero-pano .rd-pano { height: calc(var(--w, 140px) * 1.25 + 64px) !important; margin-top: 20px !important; }
+  .rd-hero-pano .rd-pano .rd-fl { top: 30px !important; }
+  .rd-hero.rd-hero-pano { padding-bottom: 16px !important; }
+}
+@media (max-width: 700px) {
+  .rd-hero-pano .rd-pano .rd-fl .ph { aspect-ratio: 3 / 4; }
+  .rd-hero-pano .rd-pano { height: calc(var(--w, 140px) * 1.333 + 56px) !important; }
+  .rd-hero-pano .rd-pano .rd-fl { top: 22px !important; }
+  #clients { padding-top: 20px !important; }
+}
+
+/* Brand Studio: gradasi warna */
+.bs-sw { flex-wrap: wrap; }
+.bs-sw .sw-sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
+.bs-sw .sw.grad { box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+
+/* brand studio: 12 mockup dalam grid 6 x 2, tidak ada sel kosong */
+.bs-tabs { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; overflow: visible; }
+.bs-tabs .thumb { width: auto; min-width: 0; max-width: none; }
+@media (max-width: 700px) { .bs-tabs { gap: 6px; } }
+/* desktop: pratinjau sedikit lebih pendek agar kartu muat satu layar; panel kanan di tengah vertikal */
+@media (min-width: 861px) {
+  .bs-canvas { max-height: 400px; }
+  .bs-ctrl { justify-content: center; }
+  .bs-tabs { padding: 12px 14px 14px; gap: 8px; }
+  .bs-tabs .tb-l { font-size: 11px; }
+}
+/* warna: baris solid (7) dan baris gradasi (7), sama panjang */
+.bs-sw { flex-wrap: wrap; row-gap: 10px; }
+.bs-sw .sw-sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; }
+
+/* Brand Studio rapi: vibe grid 5 x 2 lebar sama; warna 7 x 2 rata kiri-kanan dengan vibe */
+.bs-opts { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+.bs-opts .opt { width: 100%; padding: 0 4px !important; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.bs-sw { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0; row-gap: 10px; }
+.bs-sw .sw-sep { flex-basis: 100%; height: 0; margin: 0; }
+@media (max-width: 700px) {
+  .bs-opts .opt { font-size: 12px !important; letter-spacing: -.1px; height: 30px; }
+  .bs-sw { row-gap: 8px; }
+}
+@media (max-width: 700px) { .bs-opts .opt { font-size: 11.5px !important; padding: 0 2px !important; letter-spacing: -.2px; } }
+/* jarak grid vibe dari garis nama (HP tidak punya label "Vibe") */
+@media (max-width: 700px) { .bs-opts { margin-top: 14px !important; } }
+
+/* Brand Studio: miring 3D halus pada pratinjau besar */
+.bs-canvas { perspective: 1100px; overflow: hidden; }
+.bs-canvas > svg { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1); transition: transform .6s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 50%; will-change: transform; }
+.bs-canvas.tilt > svg { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.035); transition-duration: .18s; }
+/* 13 warna per baris: lingkaran sedikit lebih kecil agar tetap lega, kolom tetap sejajar */
+.bs-sw .sw { width: 24px; height: 24px; flex: none; }
+.bs-sw .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+@media (max-width: 700px) { .bs-sw .sw { width: 20px; height: 20px; } .bs-sw { row-gap: 9px; } }

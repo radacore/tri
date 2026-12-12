@@ -486,12 +486,13 @@ const COLORS = [
       if (!name && !vibe && !color) return;
       const biz = document.getElementById('f-business') as HTMLInputElement | null;
       if (biz && name && !biz.value) biz.value = name.slice(0, 60);
-      const MAP: Record<string, string> = { Minimal: 'Minimalist', Bold: 'Bold', Elegant: 'Elegant', Playful: 'Playful', Technical: 'Futuristic', Organic: 'Organic', Luxe: 'Luxury' };
+      const MAP: Record<string, string> = { Minimal: 'Minimalist', Bold: 'Bold', Elegant: 'Elegant', Playful: 'Playful', Technical: 'Futuristic', Futuristic: 'Futuristic', Classic: 'Classic', Retro: 'Classic', Organic: 'Organic', Luxe: 'Luxury' };
       const chip = vibe && MAP[vibe] ? document.querySelector<HTMLElement>(`[data-vibe="${MAP[vibe]}"]`) : null;
       if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click();
       const notes = document.getElementById('f-notes') as HTMLTextAreaElement | null;
       if (notes && !notes.value && (vibe || color)) {
-        const hex = color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : '';
+        const hexes = (color || '').match(/#[0-9a-f]{6}/gi) || [];
+        const hex = hexes.length > 1 ? `gradient ${hexes[0].toUpperCase()} → ${hexes[1].toUpperCase()}` : hexes[0]?.toUpperCase() || '';
         notes.value = 'From Brand Studio: ' + [vibe, hex].filter(Boolean).join(', ');
       }
     })();

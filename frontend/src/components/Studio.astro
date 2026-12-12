@@ -27,49 +27,92 @@
   </div>
 </section>
 <script>
-  import { MOCKS, SANS, SERIF, onColor, type Brand } from '../lib/brandmarks';
+  import { MOCKS, SANS, onColor, type Brand } from '../lib/brandmarks';
 
   const vEl = document.getElementById('s-v'), cEl = document.getElementById('s-c'), th = document.getElementById('s-th');
   if (vEl && cEl && th) {
     type Vibe = Omit<Brand, 'name' | 'primary' | 'on' | 'paper' | 'ink' | 'stage'>;
+    // Font asli per vibe (dimuat saat Studio mendekati layar), supaya pratinjau jujur.
+    const F = (n: string, fb = 'sans-serif') => `'${n}',${fb}`;
     const VIBES: Record<string, Vibe> = {
       Minimal: { font: SANS, weight: 500, ls: -1, mark: 'ring' },
-      Bold: { font: SANS, weight: 700, ls: -1.8, mark: 'bolt', upper: true },
-      Elegant: { font: SERIF, weight: 400, ls: 0, mark: 'mono' },
-      Playful: { font: SERIF, weight: 400, ls: -0.5, mark: 'sprout' },
-      Technical: { font: SANS, weight: 600, ls: 3, mark: 'orbit', upper: true },
-      Organic: { font: SERIF, weight: 400, ls: 0.5, mark: 'leaf' },
-      Luxe: { font: SERIF, weight: 400, ls: 5, mark: 'spark', upper: true },
+      Bold: { font: F('Archivo'), weight: 800, ls: -1, mark: 'bolt', upper: true },
+      Elegant: { font: F('Cormorant Garamond', 'serif'), weight: 500, ls: 0.4, mark: 'mono' },
+      Playful: { font: F('Fredoka'), weight: 600, ls: -0.4, mark: 'bubbles' },
+      Classic: { font: F('Playfair Display', 'serif'), weight: 600, ls: -0.2, mark: 'crest' },
+      Technical: { font: F('JetBrains Mono', 'monospace'), weight: 600, ls: 0.5, mark: 'grid', upper: true },
+      Futuristic: { font: F('Orbitron'), weight: 600, ls: 2.5, mark: 'orbit', upper: true },
+      Organic: { font: F('Fraunces', 'serif'), weight: 500, ls: -0.4, mark: 'leaf' },
+      Retro: { font: F('Righteous'), weight: 400, ls: 0, mark: 'sun' },
+      Luxe: { font: F('Bodoni Moda', 'serif'), weight: 500, ls: 5, mark: 'spark', upper: true },
     };
-    const COLORS: Record<string, string> = { '#ff4a1c': 'Orange', '#0d0d0e': 'Ink', '#1d4ed8': 'Blue', '#15803d': 'Green', '#7c3aed': 'Purple', '#b45309': 'Amber' };
-    const VIEWS: Record<string, string> = { logo: 'Logo', card: 'Stationery', app: 'App icon', social: 'Social', cup: 'Packaging', sign: 'Storefront' };
-    const st = { name: 'Nordlake', vibe: 'Minimal', color: '#1d4ed8', view: 'logo' };
+    const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Bodoni+Moda:opsz,wght@6..96,500&family=Cormorant+Garamond:wght@500&family=Fraunces:opsz,wght@9..144,500&family=Fredoka:wght@600&family=JetBrains+Mono:wght@600&family=Orbitron:wght@600&family=Playfair+Display:wght@600&family=Righteous&display=swap';
+    const COLORS: Record<string, string> = { '#0d0d0e': 'Ink', '#dc2626': 'Red', '#ff4a1c': 'Orange', '#b45309': 'Amber', '#ca8a04': 'Gold', '#15803d': 'Green', '#0f766e': 'Teal', '#0ea5e9': 'Sky', '#1d4ed8': 'Blue', '#4338ca': 'Indigo', '#7c3aed': 'Purple', '#db2777': 'Pink' };
+    const VIEWS: Record<string, string> = { board: 'Moodboard', logo: 'Logo', card: 'Stationery', app: 'App icon', social: 'Social', cup: 'Packaging', sign: 'Storefront', web: 'Website', poster: 'Poster', tote: 'Tote bag', shirt: 'Apparel', sticker: 'Stickers' };
+    const GRADS: [string, string, string][] = [['#b91c1c', '#f97316', 'Ember'], ['#ff5b3a', '#ffb23f', 'Sunset'], ['#f59e0b', '#fde047', 'Citrus'], ['#0f766e', '#a3e635', 'Lime'], ['#14532d', '#22c55e', 'Forest'], ['#10b981', '#3b82f6', 'Aurora'], ['#0891b2', '#67e8f9', 'Lagoon'], ['#0158fe', '#22d3ee', 'Ocean'], ['#1d2340', '#6366f1', 'Midnight'], ['#7c3aed', '#ec4899', 'Grape'], ['#a21caf', '#f0abfc', 'Orchid'], ['#e11d48', '#f472b6', 'Rose'], ['#0d0d0e', '#71717a', 'Graphite']];
+    const st: { name: string; vibe: string; color: string; grad: string | null; view: string } = { name: 'Nordlake', vibe: 'Minimal', color: '#1d4ed8', grad: null, view: 'board' };
+    // Gradasi: semua isian warna utama di SVG diganti url(#gradasi). Garis tetap warna solid.
+    let gidN = 0;
+    const paint = (svg: string) => {
+      if (!st.grad) return svg;
+      const id = `bsg${++gidN}`;
+      const esc = st.color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const out = svg.replace(new RegExp(`fill="${esc}"`, 'gi'), `fill="url(#${id})"`);
+      return out.replace(/<svg([^>]*)>/, `<svg$1><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${st.color}"/><stop offset="1" stop-color="${st.grad}"/></linearGradient></defs>`);
+    };
     vEl.innerHTML = Object.keys(VIBES).map((v) => `<button type="button" class="opt" data-v="${v}">${v}</button>`).join('');
-    cEl.innerHTML = Object.entries(COLORS).map(([h, n]) => `<button type="button" class="sw" data-c="${h}" aria-label="${n}" style="background:${h}"></button>`).join('') + `<label class="sw custom" aria-label="Custom color"><input type="color" id="s-pick" value="#0ea5e9"></label>`;
+    cEl.innerHTML = Object.entries(COLORS).map(([h, n]) => `<button type="button" class="sw" data-c="${h}" aria-label="${n}" style="background:${h}"></button>`).join('') + `<label class="sw custom" aria-label="Custom color"><input type="color" id="s-pick" value="#0ea5e9"></label>`
+      + `<span class="sw-sep" aria-hidden="true"></span>`
+      + GRADS.map(([a, z, n]) => `<button type="button" class="sw grad" data-c="${a}" data-g="${z}" aria-label="${n} gradient" title="${n}" style="background:linear-gradient(135deg,${a},${z})"></button>`).join('');
     const brand = (): Brand => ({ name: st.name.trim() || 'Your Brand', ...VIBES[st.vibe], primary: st.color, on: onColor(st.color), paper: '#ffffff', ink: '#0d0d0e', stage: '#eef1f7' });
     const render = () => {
       const b = brand();
       vEl.querySelectorAll<HTMLElement>('.opt').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === st.vibe)));
-      cEl.querySelectorAll<HTMLElement>('button.sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === st.color)));
-      cEl.querySelector('.custom')!.setAttribute('aria-pressed', String(!(st.color in COLORS)));
-      document.getElementById('s-cv')!.innerHTML = MOCKS[st.view](b);
+      cEl.querySelectorAll<HTMLElement>('button.sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === st.color && (x.dataset.g || null) === st.grad)));
+      cEl.querySelector('.custom')!.setAttribute('aria-pressed', String(!st.grad && !(st.color in COLORS)));
+      document.getElementById('s-cv')!.innerHTML = paint(MOCKS[st.view](b));
       // pratinjau utama selalu utuh (tidak dipotong), berapa pun bentuk kotaknya
       document.querySelector('#s-cv > svg')?.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}"><span class="tb-img">${MOCKS[k](b)}</span><span class="tb-l">${l}</span></button>`).join('');
-      (document.getElementById('s-go') as HTMLAnchorElement).href = '/order?' + new URLSearchParams({ plan: 'professional', name: b.name, vibe: st.vibe, color: st.color });
+      th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}"><span class="tb-img">${paint(MOCKS[k](b))}</span><span class="tb-l">${l}</span></button>`).join('');
+      (document.getElementById('s-go') as HTMLAnchorElement).href = '/order?' + new URLSearchParams({ plan: 'professional', name: b.name, vibe: st.vibe, color: st.grad ? `${st.color} → ${st.grad}` : st.color });
     };
     document.getElementById('s-name')!.addEventListener('input', (e) => { st.name = (e.target as HTMLInputElement).value; render(); });
     vEl.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.opt'); if (b) { st.vibe = b.dataset.v!; render(); } });
-    cEl.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button.sw'); if (b) { st.color = b.dataset.c!; render(); } });
-    document.getElementById('s-pick')!.addEventListener('input', (e) => { st.color = (e.target as HTMLInputElement).value; render(); });
+    cEl.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button.sw'); if (b) { st.color = b.dataset.c!; st.grad = b.dataset.g || null; render(); } });
+    document.getElementById('s-pick')!.addEventListener('input', (e) => { st.color = (e.target as HTMLInputElement).value; st.grad = null; render(); });
     th.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.thumb'); if (b) { st.view = b.dataset.k!; render(); } });
     document.getElementById('shuf')!.addEventListener('click', () => {
       const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
       st.vibe = pick(Object.keys(VIBES).filter((v) => v !== st.vibe));
       st.color = pick(Object.keys(COLORS).filter((c) => c !== st.color));
+      st.grad = null;
       render();
     });
-    document.fonts?.ready.then(render);
     render();
+    // miring 3D halus mengikuti kursor (hanya perangkat dengan hover, tanpa reduced motion)
+    const cv = document.getElementById('s-cv');
+    if (cv && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cv.addEventListener('pointermove', (e) => {
+        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        cv.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`); cv.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`); cv.classList.add('tilt');
+      });
+      cv.addEventListener('pointerleave', () => { cv.style.setProperty('--ry', '0deg'); cv.style.setProperty('--rx', '0deg'); cv.classList.remove('tilt'); });
+    }
+    // muat font vibe saat Studio hampir terlihat, lalu gambar ulang
+    const sec = document.getElementById('studio');
+    const loadFonts = () => {
+      if (document.getElementById('bs-fonts')) return;
+      const l = Object.assign(document.createElement('link'), { id: 'bs-fonts', rel: 'stylesheet', href: FONT_URL });
+      l.onload = () => {
+        const fams = Object.values(VIBES).map((v) => `${v.weight} 24px ${v.font}`);
+        Promise.all(fams.map((f) => document.fonts.load(f).catch(() => null))).then(render);
+      };
+      document.head.appendChild(l);
+    };
+    if (sec && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { loadFonts(); io.disconnect(); } }, { rootMargin: '800px 0px' });
+      io.observe(sec);
+    } else loadFonts();
+    document.fonts?.ready.then(render);
   }
 </script>

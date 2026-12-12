@@ -92,7 +92,7 @@ const cards = collage.slice(0, 10);
 
     const layout = () => {
       const W = innerWidth;
-      const cw = W < 600 ? 96 : W < 1100 ? 130 : 156;
+      const cw = W < 600 ? Math.round(Math.min(150, W * 0.36)) : W < 1100 ? 150 : 172;
       // isi ulang supaya panorama selalu penuh dari tepi ke tepi
       const need = Math.ceil((W * 1.5) / (cw * 0.98)) + 2;
       const base = [...box.querySelectorAll<HTMLElement>('.rd-fl')].slice(0, Math.max(1, Number(box.dataset.n || 0) || els.length || 1));
