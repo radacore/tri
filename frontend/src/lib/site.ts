@@ -57,6 +57,13 @@ function isSafeSrc(v: string): boolean {
 }
 
 export function applySite(s: Settings) {
+  // tombol chat: nomor WhatsApp dari admin (contact.wa_number)
+  const wa = String(get(s, "contact.wa_number") || "").replace(/\D/g, "");
+  if (wa.length >= 8) document.querySelectorAll("[data-site-wa]").forEach((el) => {
+    const msg = el.getAttribute("data-site-wa") || "";
+    el.setAttribute("href", `https://wa.me/${wa}${msg ? `?text=${encodeURIComponent(msg)}` : ""}`);
+    el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener");
+  });
   document.querySelectorAll("[data-site]").forEach((el) => {
     const v = get(s, el.getAttribute("data-site") || "");
     if (typeof v !== "string" || v === "") return;

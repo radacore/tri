@@ -2,24 +2,26 @@
 // Brand studio gratis: nama + vibe + warna → logo & mockup langsung.
 // Tombol kirim membuka /order dengan pilihan ini (name, vibe, color).
 ---
-<section id="studio" class="rd-sec">
-  <div class="rd-wrap">
-    <div class="rd-head">
+<section id="studio" class="rd-sec bs" aria-labelledby="bs-title">
+  <div class="rd-wrap bs-in">
+    <div class="bs-head">
       <p class="rd-kicker">Brand studio · free</p>
-      <h2>See your brand before<br />you <span class="hot">pay a cent.</span></h2>
-      <p class="rd-sub">Name it, pick a vibe and a color, and see it on real things. Your picks become the brief your designer starts from.</p>
+      <h2 id="bs-title">See your brand before you <span class="hot">pay a cent.</span></h2>
     </div>
-    <div class="studio">
-      <div class="panel">
-        <div class="field"><label class="rd-kicker" for="s-name">Brand name</label><input type="text" id="s-name" maxlength="16" value="Nordlake" autocomplete="off" spellcheck="false" /></div>
-        <div class="field"><div class="lbl"><span class="rd-kicker" id="vl">Vibe</span><button class="linkbtn" id="shuf" type="button">Shuffle ↻</button></div><div class="opts" role="group" aria-labelledby="vl" id="s-v"></div></div>
-        <div class="field"><span class="rd-kicker" id="cl">Color</span><div class="opts" role="group" aria-labelledby="cl" id="s-c"></div></div>
-        <a class="rd-btn rd-btn-ink" id="s-go" href="/order?plan=professional">Send this to a designer <span class="ar" aria-hidden="true">→</span></a>
-        <p class="small">A quick direction, not your final logo. Real concepts are drawn by hand.</p>
+    <div class="bs-card">
+      <div class="bs-view">
+        <div class="bs-canvas" id="s-cv" aria-live="polite"></div>
+        <div class="bs-tabs no-scrollbar" role="group" aria-label="Show on" id="s-th"></div>
       </div>
-      <div class="view">
-        <div class="canvas" aria-live="polite"><span class="rd-kicker" id="s-tag">Logo</span><div id="s-cv" style="height:100%"></div></div>
-        <div class="thumbs" role="group" aria-label="Mockups" id="s-th"></div>
+      <div class="bs-ctrl">
+        <label class="bs-lbl" for="s-name">Your brand name</label>
+        <div class="bs-name"><input type="text" id="s-name" maxlength="16" value="Nordlake" autocomplete="off" spellcheck="false" /><button class="bs-shuf" id="shuf" type="button" aria-label="Shuffle vibe and color" title="Shuffle">↻</button></div>
+        <span class="bs-lbl" id="vl">Vibe</span>
+        <div class="bs-opts no-scrollbar" role="group" aria-labelledby="vl" id="s-v"></div>
+        <span class="bs-lbl" id="cl">Color</span>
+        <div class="bs-sw" role="group" aria-labelledby="cl" id="s-c"></div>
+        <a class="rd-btn rd-btn-ink bs-go" id="s-go" href="/order?plan=professional">Send this to a designer <span class="ar" aria-hidden="true">→</span></a>
+        <p class="bs-note">A quick direction. Your real concepts are drawn by hand.</p>
       </div>
     </div>
   </div>
@@ -51,8 +53,7 @@
       cEl.querySelectorAll<HTMLElement>('button.sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === st.color)));
       cEl.querySelector('.custom')!.setAttribute('aria-pressed', String(!(st.color in COLORS)));
       document.getElementById('s-cv')!.innerHTML = MOCKS[st.view](b);
-      document.getElementById('s-tag')!.textContent = VIEWS[st.view];
-      th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}">${MOCKS[k](b)}</button>`).join('');
+      th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}"><span class="tb-img">${MOCKS[k](b)}</span><span class="tb-l">${l}</span></button>`).join('');
       (document.getElementById('s-go') as HTMLAnchorElement).href = '/order?' + new URLSearchParams({ plan: 'professional', name: b.name, vibe: st.vibe, color: st.color });
     };
     document.getElementById('s-name')!.addEventListener('input', (e) => { st.name = (e.target as HTMLInputElement).value; render(); });

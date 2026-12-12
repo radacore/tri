@@ -64,11 +64,32 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
     const originals = [...track.querySelectorAll<HTMLElement>('.sr-item')];
     const N = originals.length;
 
-    // Desktop: gandakan deretan supaya bisa berjalan tanpa ujung
-    if (!reduce) originals.forEach((it) => { const c = it.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); c.querySelector('button')!.tabIndex = -1; track.appendChild(c); });
+    // Desktop: dinding 3-4 kolom kartu story yang bergerak naik-turun bergantian.
+    // HP: deretan geser ke samping (kartu digandakan supaya berjalan tanpa ujung).
+    const wall = !mobile() && !reduce;
+    type Col = { inner: HTMLElement; y: number; half: number; dir: number; v: number; spd: number; hover: boolean };
+    const cols: Col[] = [];
+    const mute = (c: HTMLElement) => { c.setAttribute('aria-hidden', 'true'); c.querySelector('button')!.tabIndex = -1; return c; };
+    if (wall) {
+      const K = innerWidth >= 1100 ? 4 : 3, per = Math.ceil(N / 2);
+      vp.classList.add('wall'); vp.style.setProperty('--k', String(K));
+      for (let c = 0; c < K; c++) {
+        const col = document.createElement('div'); col.className = 'sr-col';
+        const inner = document.createElement('div'); inner.className = 'sr-col-in';
+        const set = Array.from({ length: per }, (_, j) => originals[(c * 2 + j) % N]);
+        // tiap kolom: satu set + salinannya, supaya putarannya mulus
+        [...set, ...set].forEach((it, j) => { const cl = it.cloneNode(true) as HTMLElement; if (c > 0 || j >= per) mute(cl); inner.appendChild(cl); });
+        col.appendChild(inner); vp.appendChild(col);
+        const cs: Col = { inner, y: 0, half: 0, dir: c % 2 ? 1 : -1, v: 0.022 + (c % 3) * 0.003, spd: 1, hover: false };
+        col.addEventListener('pointerenter', () => { cs.hover = true; });
+        col.addEventListener('pointerleave', () => { cs.hover = false; });
+        cols.push(cs);
+      }
+      track.hidden = true;
+    } else if (!reduce) originals.forEach((it) => track.appendChild(mute(it.cloneNode(true) as HTMLElement)));
 
     type Card = { el: HTMLElement; slides: HTMLElement[]; bars: HTMLElement[]; now: HTMLElement; k: number; p: number; hover: boolean };
-    const cards: Card[] = [...track.querySelectorAll<HTMLElement>('.sr-item')].map((el, i) => ({
+    const cards: Card[] = [...(wall ? vp.querySelectorAll<HTMLElement>('.sr-col .sr-item') : track.querySelectorAll<HTMLElement>('.sr-item'))].map((el, i) => ({
       el, slides: [...el.querySelectorAll<HTMLElement>('.sr-slide')], bars: [...el.querySelectorAll<HTMLElement>('.sr-bars b')],
       now: el.querySelector<HTMLElement>('.sr-now')!, k: 0, p: (i * 0.37) % 1, hover: false,
     }));
@@ -101,7 +122,10 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
     const gEnd = () => { drag = false; };
     vp.addEventListener('touchend', gEnd); vp.addEventListener('touchcancel', gEnd);
     vp.addEventListener('click', (e) => { if (gmoved) { e.preventDefault(); e.stopPropagation(); gmoved = false; } }, true);
-    const measure = () => { half = reduce ? 0 : track.scrollWidth / 2; };
+    const measure = () => {
+      half = reduce || wall ? 0 : track.scrollWidth / 2;
+      cols.forEach((c, i) => { const was = c.half; c.half = c.inner.scrollHeight / 2; if (!was) c.y = c.dir > 0 ? -c.half * (0.35 + i * 0.1) : -c.half * (i * 0.12); });
+    };
     const tick = (now: number) => {
       raf = 0;
       const dt = Math.min(64, now - last); last = now;
@@ -113,6 +137,14 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
         if (x > 0) x -= half;
         track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
       }
+      cols.forEach((c) => {
+        if (!c.half) return;
+        c.spd += ((c.hover ? 0 : 1) - c.spd) * 0.06;
+        c.y += c.dir * c.v * c.spd * dt;
+        if (c.y <= -c.half) c.y += c.half;
+        if (c.y > 0) c.y -= c.half;
+        c.inner.style.transform = `translate3d(0,${c.y.toFixed(1)}px,0)`;
+      });
       if (!reduce) cards.forEach((c) => {
         c.p += dt / (c.hover ? 1400 : 2500);
         if (c.p >= 1) show(c, c.k + 1);

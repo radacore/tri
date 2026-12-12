@@ -17,6 +17,7 @@ import TestimonialCard from '../components/TestimonialCard.astro';
 import FAQ from '../components/FAQ.astro';
 import CTABanner from '../components/CTABanner.astro';
 import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
 import { DEMO_CONTENT, FALLBACK_CASES, fetchList, type CaseStudy } from '../lib/api';
 
 // Case study diambil saat build supaya yang diubah admin ikut tampil.
@@ -77,4 +78,5 @@ const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
   </main>
   <!-- 12 / FOOTER -->
   <Footer />
+  <StickyBar />
 </BaseLayout>
