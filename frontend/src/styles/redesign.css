@@ -1236,3 +1236,39 @@ body { padding-top: var(--strip-h); }
   .bs-sw { margin-top: 10px; }
 }
 @media (max-width: 700px) and (max-height: 640px) { .bs-canvas { height: 118px; } }
+
+/* galeri story: dinding 3 kolom juga di HP */
+@media (max-width: 700px) {
+  .sr-viewport.wall { gap: 8px; width: calc(100% - 24px); height: min(72svh, 600px); border-radius: 18px; }
+  .sr-col-in { gap: 8px; }
+  .sr-col .sr-card { border-radius: 12px; }
+  .sr-col .sr-now { display: none; }
+  .sr-col .sr-bars { top: 6px; left: 6px; right: 6px; gap: 2px; }
+  .sr-col .sr-cap { margin-top: 5px; font-size: 11px; }
+  .sr-col .sr-cap span { display: none; }
+}
+
+/* ---------- "Watch a brand get built": satu layar, diputar otomatis ---------- */
+.proc, .proc.static { height: auto !important; padding: 0 !important; }
+.proc .pin { position: relative !important; top: auto !important; height: auto !important; min-height: min(calc(100svh - var(--nav-h)), 860px); padding: clamp(48px, 6vw, 88px) 0; display: grid; align-items: center; }
+.steps li { position: relative; cursor: pointer; transition: opacity .3s; }
+.steps li:hover { opacity: .7; }
+.steps li.on, .steps li.on:hover { opacity: 1; }
+.steps li::after { content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: calc(var(--t, 0) * 100%); background: var(--accent); border-radius: 2px; }
+.steps li:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.track { display: none; }
+.pboard { transition: box-shadow .3s; }
+.pboard:hover { box-shadow: 0 30px 70px -36px rgba(1,88,254,.35); }
+@media (max-width: 960px) {
+  .proc .pin { padding: 36px 0; min-height: 0; }
+  .proc-copy { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: end; }
+  .proc-copy > .rd-kicker { grid-column: 1 / -1; }
+  .proc-title { font-size: 28px !important; }
+  .clock { margin: 0 0 4px; flex-direction: column; align-items: flex-end; gap: 0; text-align: right; }
+  .clock span br { display: none; }
+  .steps { grid-column: 1 / -1; margin-top: 14px; border-top: 1px solid var(--line); }
+  .steps li { padding: 12px 0 2px; }
+  .steps li::after { top: -1px; }
+  .steps h3 { font-size: 18px !important; }
+  .steps li.on p { margin-top: 4px; font-size: 15px !important; line-height: 1.5; }
+}

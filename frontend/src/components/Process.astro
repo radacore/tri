@@ -1,7 +1,7 @@
 ---
-// "Watch a brand get built": section dipin. Papan di kanan menampilkan SATU
-// tahap pada satu waktu (brief → sketsa → konstruksi → warna & tipe → peluncuran),
-// berganti halus mengikuti scroll. Diikuti revisi + isi brand kit.
+// "Watch a brand get built": satu layar. Papan di kanan memutar SATU tahap
+// pada satu waktu (brief → sketsa → konstruksi → warna & tipe → peluncuran)
+// secara otomatis saat terlihat; tahap bisa diklik, kursor di papan menjeda.
 const STEPS = [
   ['Brief', "Five minutes, no discovery call. Who you are, who you're for, who you're up against."],
   ['Sketch', 'Dozens of directions, drawn by hand by a senior designer. Only the strongest make the cut.'],
@@ -22,11 +22,11 @@ const SWATCHES = [['#3b2417', 'Espresso'], ['#f6e7d0', 'Cream'], ['#ff6a2b', 'Su
     <div class="proc-copy">
       <p class="rd-kicker">How it works</p>
       <h2 class="proc-title">Watch a brand<br />get <em>built.</em></h2>
-      <div class="clock"><b id="hour">00</b><span>hours<br />of 48</span></div>
+      <div class="clock"><b id="hour">00</b><span>hours <br />of 48</span></div>
       <div class="track"><i id="ptrack"></i></div>
       <ol class="steps" id="steps">
         {STEPS.map(([t, d], i) => (
-          <li class={i === 0 ? 'on' : ''}><h3><span class="n">{String(i + 1).padStart(2, '0')}</span>{t}</h3><p>{d}</p></li>
+          <li class={i === 0 ? 'on' : ''} data-i={i}><h3><span class="n">{String(i + 1).padStart(2, '0')}</span>{t}</h3><p>{d}</p></li>
         ))}
       </ol>
     </div>
@@ -123,11 +123,31 @@ const SWATCHES = [['#3b2417', 'Espresso'], ['#f6e7d0', 'Cream'], ['#ff6a2b', 'Su
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       sec.classList.add('static'); draw(1);
     } else {
-      let ticking = false;
-      const run = () => { ticking = false; const r = sec.getBoundingClientRect(); draw(-r.top / (r.height - innerHeight)); };
-      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
-      addEventListener('resize', run);
-      run();
+      // diputar otomatis: tiap tahap 3,4 detik, tahan sebentar di akhir, lalu ulang
+      const STEP = 3400, HOLD = 2200, TOTAL = STEP * 5;
+      let p = 0, raf = 0, lastT = 0, visible = false, hover = false, hold = 0;
+      const tick = (now: number) => {
+        raf = 0;
+        const dt = Math.min(64, now - (lastT || now)); lastT = now;
+        if (!hover) {
+          if (p >= 0.9999) { hold += dt; if (hold > HOLD) { hold = 0; p = 0; cur = -1; last = -1; } }
+          else p = Math.min(0.9999, p + dt / TOTAL);
+        }
+        draw(p);
+        steps.forEach((li, k) => (li as HTMLElement).style.setProperty('--t', k === cur ? String(clamp(p * 5 - k)) : '0'));
+        if (visible) raf = requestAnimationFrame(tick);
+      };
+      const start = () => { if (!raf && visible) { lastT = 0; raf = requestAnimationFrame(tick); } };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { threshold: 0.35 }).observe(sec);
+      board.addEventListener('pointerenter', () => { hover = true; });
+      board.addEventListener('pointerleave', () => { hover = false; });
+      steps.forEach((li, k) => {
+        (li as HTMLElement).tabIndex = 0;
+        const go = () => { p = k / 5 + 0.0001; hold = 0; last = -1; draw(p); };
+        li.addEventListener('click', go);
+        li.addEventListener('keydown', (e) => { const ke = e as KeyboardEvent; if (ke.key === 'Enter' || ke.key === ' ') { ke.preventDefault(); go(); } });
+      });
+      draw(0);
     }
   }
   const rvs = document.querySelectorAll('.after .rv');

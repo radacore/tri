@@ -66,7 +66,7 @@ const brands = STORY_BRANDS.map((b) => ({ name: b.name, category: b.category, sl
 
     // Desktop: dinding 3-4 kolom kartu story yang bergerak naik-turun bergantian.
     // HP: deretan geser ke samping (kartu digandakan supaya berjalan tanpa ujung).
-    const wall = !mobile() && !reduce;
+    const wall = !reduce;
     type Col = { inner: HTMLElement; y: number; half: number; dir: number; v: number; spd: number; hover: boolean };
     const cols: Col[] = [];
     const mute = (c: HTMLElement) => { c.setAttribute('aria-hidden', 'true'); c.querySelector('button')!.tabIndex = -1; return c; };
