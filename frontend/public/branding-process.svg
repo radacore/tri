@@ -27,7 +27,7 @@
     <g>
       <animateTransform attributeName="transform" type="scale" values="0 1;0 1;1 1;1 1;0 1;0 1" keyTimes="0;0.0167;0.0389;0.9056;0.9278;1" dur="18s" begin="0s" repeatCount="indefinite"/>
       <g transform="translate(-195,0)">
-        <rect x="195" y="55" width="120" height="16" rx="8" fill="#FF4A1C"/>
+        <rect x="195" y="55" width="120" height="16" rx="8" fill="#0158fe"/>
       </g>
     </g>
   </g>
@@ -106,22 +106,22 @@
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="-24 -20;-24 -20;0 0;0 0;-24 -20;-24 -20" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <circle cx="150" cy="70" r="15" fill="#FF4A1C" opacity="0.35"/>
+    <circle cx="150" cy="70" r="15" fill="#0158fe" opacity="0.35"/>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="24 -24;24 -24;0 0;0 0;24 -24;24 -24" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <circle cx="430" cy="60" r="10" fill="#FF4A1C" opacity="0.55"/>
+    <circle cx="430" cy="60" r="10" fill="#0158fe" opacity="0.55"/>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="24 20;24 20;0 0;0 0;24 20;24 20" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <circle cx="420" cy="225" r="15" fill="#FF4A1C" opacity="0.35"/>
+    <circle cx="420" cy="225" r="15" fill="#0158fe" opacity="0.35"/>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="-20 24;-20 24;0 0;0 0;-20 24;-20 24" keyTimes="0;0.1556;0.2222;0.7222;0.7889;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <circle cx="145" cy="220" r="11" fill="#FF4A1C" opacity="0.45"/>
+    <circle cx="145" cy="220" r="11" fill="#0158fe" opacity="0.45"/>
   </g>
   <!-- pen tip: fwd [2.5,3.2] rev [13.8,14.5] -->
   <g opacity="0">
@@ -130,7 +130,7 @@
       <g>
         <animateTransform attributeName="transform" type="scale" values="0.6;0.6;1;1;0.6;0.6" keyTimes="0;0.1389;0.1778;0.7667;0.8056;1" dur="18s" begin="0s" repeatCount="indefinite"/>
         <g transform="translate(-285,-140)">
-          <path d="M245 205l60-110 40 20-60 112-28 9z" fill="#FF4A1C"/>
+          <path d="M245 205l60-110 40 20-60 112-28 9z" fill="#0158fe"/>
           <circle cx="285" cy="140" r="24" fill="#013A9E"/>
         </g>
       </g>
@@ -165,7 +165,7 @@
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2611;0.2944;0.65;0.6833;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="36 0;36 0;0 0;0 0;36 0;36 0" keyTimes="0;0.2611;0.2944;0.65;0.6833;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <rect x="200" y="140" width="230" height="105" rx="22" fill="#FF4A1C"/>
+    <rect x="200" y="140" width="230" height="105" rx="22" fill="#0158fe"/>
     <rect x="228" y="172" width="130" height="13" rx="6.5" fill="#ffffff" opacity="0">
       <animate attributeName="opacity" values="0;0;0.9;0.9;0;0" keyTimes="0;0.2667;0.2833;0.6611;0.6778;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     </rect>
@@ -197,7 +197,7 @@
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3333;0.3667;0.5778;0.6111;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="0 30;0 30;0 0;0 0;0 30;0 30" keyTimes="0;0.3333;0.3667;0.5778;0.6111;1" dur="18s" begin="0s" repeatCount="indefinite"/>
-    <rect x="120" y="130" width="200" height="125" rx="14" fill="#FF4A1C"/>
+    <rect x="120" y="130" width="200" height="125" rx="14" fill="#0158fe"/>
     <rect x="120" y="130" width="200" height="36" rx="14" fill="#013A9E"/>
     <rect x="120" y="152" width="200" height="14" fill="#013A9E"/>
     <rect x="205" y="130" width="30" height="125" fill="#FFFFFF" opacity="0.85"/>
@@ -208,14 +208,14 @@
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.35;0.3833;0.5611;0.5944;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="0 -30;0 -30;0 0;0 0;0 -30;0 -30" keyTimes="0;0.35;0.3833;0.5611;0.5944;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <rect x="125" y="20" width="90" height="105" rx="9" fill="#FFFFFF"/>
-    <circle cx="170" cy="68" r="23" fill="#FF4A1C" opacity="0.9"/>
+    <circle cx="170" cy="68" r="23" fill="#0158fe" opacity="0.9"/>
   </g>
   <!-- folder B / circle: fwd [6.6,7.2] rev [9.8,10.4] -->
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3667;0.4;0.5444;0.5778;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="0 -30;0 -30;0 0;0 0;0 -30;0 -30" keyTimes="0;0.3667;0.4;0.5444;0.5778;1" dur="18s" begin="0s" repeatCount="indefinite"/>
     <rect x="225" y="12" width="90" height="105" rx="9" fill="#FFFFFF"/>
-    <rect x="243" y="52" width="54" height="12" rx="6" fill="#FF4A1C" opacity="0.7"/>
+    <rect x="243" y="52" width="54" height="12" rx="6" fill="#0158fe" opacity="0.7"/>
     <rect x="243" y="72" width="38" height="12" rx="6" fill="#94A3B8"/>
   </g>
   <!-- badge: rides with assets, pops last fwd [7.0,7.5] rev [9.5,10.0] -->

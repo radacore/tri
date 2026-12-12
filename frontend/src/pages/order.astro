@@ -68,7 +68,7 @@ const COLORS = [
               {COLORS.map((c) => (
                 <button type="button" data-color={c.k} aria-pressed="false" class="color-chip btn-active inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 ring-slate-200 bg-white text-slate-600 hover:ring-slate-400 transition"><span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={`background:${c.hex}`}></span>{c.k}</button>
               ))}
-              <button type="button" id="custom-chip" aria-pressed="false" class="btn-active inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold ring-1 ring-dashed ring-slate-300 bg-white text-slate-600 hover:ring-slate-400 transition"><span id="custom-dot" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style="background:#FF4A1C"></span><span data-site="pages.order_f_custom">Custom</span></button>
+              <button type="button" id="custom-chip" aria-pressed="false" class="btn-active inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold ring-1 ring-dashed ring-slate-300 bg-white text-slate-600 hover:ring-slate-400 transition"><span id="custom-dot" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style="background:#0158fe"></span><span data-site="pages.order_f_custom">Custom</span></button>
             </div>
           </fieldset>
           <label class="text-sm font-bold"><span data-site="pages.order_f_notes">References / things to avoid</span><textarea id="f-notes" rows="3" data-site-ph="pages.order_ph_notes" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal" placeholder="Links you love, styles to avoid…"></textarea></label>
@@ -108,8 +108,8 @@ const COLORS = [
         </div>
         <input id="cp-hue" type="range" min="0" max="360" step="1" value="13" class="cp-hue mt-4 w-full" aria-label="Hue" />
         <div class="mt-3 flex items-center gap-3">
-          <span id="cp-preview" class="h-10 w-10 shrink-0 rounded-full ring-1 ring-black/10" style="background:#FF4A1C"></span>
-          <label class="flex-1 text-sm font-bold">HEX<input id="cp-hex" maxlength="7" spellcheck="false" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm font-normal uppercase" value="#FF4A1C" /></label>
+          <span id="cp-preview" class="h-10 w-10 shrink-0 rounded-full ring-1 ring-black/10" style="background:#0158fe"></span>
+          <label class="flex-1 text-sm font-bold">HEX<input id="cp-hex" maxlength="7" spellcheck="false" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm font-normal uppercase" value="#0158fe" /></label>
         </div>
         <div class="mt-4 flex gap-2">
           <button id="cp-remove" type="button" class="btn-active hidden rounded-full px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50" data-site="pages.order_cp_remove">Remove</button>
@@ -251,7 +251,7 @@ const COLORS = [
       });
       var customChip = document.getElementById('custom-chip');
       var customDot = document.getElementById('custom-dot');
-      var customHex = '#FF4A1C';
+      var customHex = '#0158fe';
       var cpModal = document.getElementById('cp-modal');
       var cpSV = document.getElementById('cp-sv');
       var cpCursor = document.getElementById('cp-cursor');

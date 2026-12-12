@@ -46,13 +46,15 @@
     const st = { name: 'Nordlake', vibe: 'Minimal', color: '#1d4ed8', view: 'logo' };
     vEl.innerHTML = Object.keys(VIBES).map((v) => `<button type="button" class="opt" data-v="${v}">${v}</button>`).join('');
     cEl.innerHTML = Object.entries(COLORS).map(([h, n]) => `<button type="button" class="sw" data-c="${h}" aria-label="${n}" style="background:${h}"></button>`).join('') + `<label class="sw custom" aria-label="Custom color"><input type="color" id="s-pick" value="#0ea5e9"></label>`;
-    const brand = (): Brand => ({ name: st.name.trim() || 'Your Brand', ...VIBES[st.vibe], primary: st.color, on: onColor(st.color), paper: '#ffffff', ink: '#0d0d0e', stage: '#efece5' });
+    const brand = (): Brand => ({ name: st.name.trim() || 'Your Brand', ...VIBES[st.vibe], primary: st.color, on: onColor(st.color), paper: '#ffffff', ink: '#0d0d0e', stage: '#eef1f7' });
     const render = () => {
       const b = brand();
       vEl.querySelectorAll<HTMLElement>('.opt').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === st.vibe)));
       cEl.querySelectorAll<HTMLElement>('button.sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === st.color)));
       cEl.querySelector('.custom')!.setAttribute('aria-pressed', String(!(st.color in COLORS)));
       document.getElementById('s-cv')!.innerHTML = MOCKS[st.view](b);
+      // pratinjau utama selalu utuh (tidak dipotong), berapa pun bentuk kotaknya
+      document.querySelector('#s-cv > svg')?.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       th.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" class="thumb" data-k="${k}" aria-pressed="${k === st.view}" aria-label="${l}"><span class="tb-img">${MOCKS[k](b)}</span><span class="tb-l">${l}</span></button>`).join('');
       (document.getElementById('s-go') as HTMLAnchorElement).href = '/order?' + new URLSearchParams({ plan: 'professional', name: b.name, vibe: st.vibe, color: st.color });
     };

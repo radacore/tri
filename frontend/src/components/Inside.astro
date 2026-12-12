@@ -11,7 +11,7 @@ const ACC = '#e9784a';
 const concepts = [
   { b: { ...H, mark: 'sprout' }, bg: H.primary, fg: H.on, label: 'A · Growth' },
   { b: { ...H, mark: 'arches', weight: 700, upper: true, ls: 1.5 }, bg: '#f3ede2', fg: H.primary, label: 'B · Heritage' },
-  { b: { ...H, mark: 'orbit' }, bg: ACC, fg: '#fff8f0', label: 'C · Energy' },
+  { b: { ...H, mark: 'orbit' }, bg: ACC, fg: '#f3f6fd', label: 'C · Energy' },
 ].map((c) => `<figure class="cc" style="background:${c.bg}">${logo(c.b, 'stack', c.fg, c.fg, 'aria-hidden="true"')}<figcaption style="color:${c.fg}">${c.label}</figcaption></figure>`).join('');
 
 // 02 panduan brand: dua halaman buku
@@ -30,7 +30,7 @@ for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) pat += `<g transform="tr
 const pattern = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="260" fill="${H.primary}"/>${pat}</svg>`;
 
 // 08 file sumber
-const FILES = [['AI', '#ff9a00'], ['SVG', '#4f7a5c'], ['PDF', '#e5484d'], ['PNG', '#3b82f6'], ['EPS', '#8b5cf6']];
+const FILES = [['AI', '#5b97fa'], ['SVG', '#4f7a5c'], ['PDF', '#e5484d'], ['PNG', '#3b82f6'], ['EPS', '#8b5cf6']];
 
 const TILES = [
   { n: '01', t: 'Three concept directions', d: 'Three distinct routes to choose from, each with its own reasoning.', cls: 'w2', html: `<div class="concepts">${concepts}</div>` },
