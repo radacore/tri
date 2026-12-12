@@ -22,3 +22,22 @@ CREATE TABLE IF NOT EXISTS agent_drafts (
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS agent_drafts_report_idx ON agent_drafts (report_id);
+
+-- Saklar aktif/nonaktif agent (satu baris). Default: aktif.
+CREATE TABLE IF NOT EXISTS agent_state (
+    id          SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    enabled     BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by  VARCHAR(255),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO agent_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+-- Riwayat perubahan status agent (nyala/mati).
+CREATE TABLE IF NOT EXISTS agent_events (
+    id          BIGSERIAL PRIMARY KEY,
+    enabled     BOOLEAN NOT NULL,
+    actor       VARCHAR(255),
+    note        VARCHAR(300),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS agent_events_created_idx ON agent_events (created_at DESC);

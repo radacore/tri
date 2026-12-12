@@ -68,6 +68,19 @@ ant beta:deployments run --deployment-id "$DEPL_ID"
 
 Check **Admin → AI Assistant**. If the report looks right, uncomment the `schedule:` line, run `ant apply agents/brandingpulse-pm/deployment-daily.yaml` again, and commit `claude-lock.json`.
 
+## Turning the agent on and off
+
+Use the **Turn off / Turn on** button in **Admin → AI Assistant**.
+
+- **Off:** every `/api/v1/agent/*` endpoint returns 423, so the agent cannot read data or write reports.
+- **Automatic schedule pause (optional, recommended):** add these two lines to the server `.env` and restart the API:
+  ```
+  ANTHROPIC_API_KEY=<Console API key, preferably from a dedicated workspace for this agent>
+  AGENT_DEPLOYMENT_ID=<depl_... from claude-lock.json>
+  ```
+  The button will then pause and resume the deployment in Claude as well. While it is off, no runs happen and nothing is billed. Without these two lines, the schedule keeps firing, but each run stops at its first call (small cost).
+- After the button pauses or resumes the deployment, `ant apply` on `deployment-daily.yaml` will refuse to run. Check that nobody made other changes, then run it with `--force`.
+
 ## Connect email later
 
 The `GET /agent/inbox` endpoint currently returns `enabled: false`. Once there is a business email (Google Workspace is recommended), the backend fetches the latest email and passes it to this endpoint. The agent can then report emails that need a reply and write their drafts. The email credentials stay on the server and never reach the agent.

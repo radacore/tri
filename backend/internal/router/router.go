@@ -99,8 +99,9 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 		r.With(mw.RateLimitLogin).Post("/auth/login", handlers.Login(pool, cfg))
 
 		// Agent AI "BrandingPulse PM": token khusus, baca order + tulis laporan saja
+		agentCtl := handlers.NewAgentControl(pool, cfg)
 		r.Route("/agent", func(r chi.Router) {
-			r.Use(mw.RateLimitAgent, mw.AgentAuth(cfg.AgentAPIToken))
+			r.Use(mw.RateLimitAgent, mw.AgentAuth(cfg.AgentAPIToken), agentCtl.Gate)
 			r.Get("/summary", handlers.AgentSummary(pool))
 			r.Get("/orders", handlers.AgentOrders(pool))
 			r.Get("/inbox", handlers.AgentInbox())
@@ -154,6 +155,9 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 			// Laporan agent AI
 			r.Get("/admin/agent/reports", handlers.AdminListAgentReports(pool))
 			r.Put("/admin/agent/drafts/{id}", handlers.AdminUpdateAgentDraft(pool))
+			r.Get("/admin/agent/status", agentCtl.GetStatus())
+			r.Put("/admin/agent/status", agentCtl.SetStatus())
+			r.Get("/admin/agent/history", agentCtl.History())
 			r.Put("/admin/settings/{key}", handlers.UpdateSetting(pool))
 		})
 	})

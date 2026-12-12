@@ -274,7 +274,19 @@ func AdminListAgentReports(pool *pgxpool.Pool) http.HandlerFunc {
 			limit = 10
 		}
 		ctx := r.Context()
-		rows, err := pool.Query(ctx, `SELECT id, title, summary, highlights, COALESCE(session_id,''), created_at FROM agent_reports ORDER BY created_at DESC LIMIT $1`, limit)
+		// ?id=N mengambil satu laporan tertentu (dari panel riwayat).
+		q := `SELECT id, title, summary, highlights, COALESCE(session_id,''), created_at FROM agent_reports ORDER BY created_at DESC LIMIT $1`
+		arg := any(limit)
+		if v := r.URL.Query().Get("id"); v != "" {
+			id, err := strconv.ParseInt(v, 10, 64)
+			if err != nil || id <= 0 {
+				fail(w, http.StatusBadRequest, "invalid id")
+				return
+			}
+			q = `SELECT id, title, summary, highlights, COALESCE(session_id,''), created_at FROM agent_reports WHERE id = $1`
+			arg = id
+		}
+		rows, err := pool.Query(ctx, q, arg)
 		if err != nil {
 			failErr(w, r, http.StatusInternalServerError, "query failed", err)
 			return

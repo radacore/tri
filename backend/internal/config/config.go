@@ -18,6 +18,10 @@ type Config struct {
 	UploadDir         string
 	// AgentAPIToken: token khusus agent AI (hanya-baca + tulis laporan). Kosong = endpoint agent mati.
 	AgentAPIToken string
+	// Opsional: bila keduanya diisi, saklar agent di admin juga menjeda/melanjutkan
+	// jadwal deployment di Claude Managed Agents (tidak ada run = tidak ada biaya).
+	AnthropicAPIKey   string
+	AgentDeploymentID string
 }
 
 func splitCSV(s string) []string {
@@ -98,6 +102,8 @@ func Load() *Config {
 		AdminPasswordHash: getenv("ADMIN_PASSWORD_HASH", ""),
 		UploadDir:         getenv("UPLOAD_DIR", "uploads"),
 		AgentAPIToken:     agentToken(),
+		AnthropicAPIKey:   strings.TrimSpace(os.Getenv("ANTHROPIC_API_KEY")),
+		AgentDeploymentID: strings.TrimSpace(os.Getenv("AGENT_DEPLOYMENT_ID")),
 	}
 }
 
