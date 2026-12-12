@@ -1,11 +1,7 @@
 ---
 import { API } from '../lib/api';
-import {
-  categoriesFrom,
-  portfolioCardHTML,
-  type Category,
-  type PortfolioCard,
-} from '../lib/portfolio';
+import { categoriesFrom, type Category, type PortfolioCard } from '../lib/portfolio';
+import { workRowHTML } from '../lib/workrows';
 
 // Data diambil saat build supaya HTML pertama sudah berisi karya asli dari
 // admin (bukan contoh). Script di bawah menyegarkan lagi tanpa rebuild.
@@ -31,37 +27,31 @@ try {
 if (categories.length === 0) categories = categoriesFrom(items);
 
 const filters = ['All', ...categories];
-const cards = items
-  .map((p, i) => portfolioCardHTML(p, i > 3 ? 'max-md:hidden' : ''))
-  .join('');
-
-const PILL_BASE = 'pf-btn btn-active shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:px-4 sm:py-2 sm:text-sm';
-const PILL_ON = 'bg-black text-white border-black';
-const PILL_OFF = 'border-gray-300 text-gray-700 hover:bg-gray-100 bg-white';
+const rows = items.map((p, i) => workRowHTML(p, i)).join('');
 ---
 {/* Section selalu ada di DOM agar hidrasi runtime bisa menampilkannya setelah
     admin menambah karya, tanpa perlu rebuild landing. */}
-<section id="portfolio" class="reveal mx-auto max-w-content px-5 py-16 sm:py-20" hidden={items.length === 0}>
-  <div class="flex flex-wrap items-end justify-between gap-4">
+<section id="portfolio" class="reveal wk" hidden={items.length === 0}>
+  <div class="wk-head">
     <div>
       <p class="text-xs sm:text-sm font-semibold uppercase tracking-wide text-slate-500" data-site="sections.pf_kicker">Portfolio</p>
-      <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight" data-site="sections.pf_title" data-hot="1">Recent <span class="hot">work</span></h2>
+      <h2 data-site="sections.pf_title" data-hot="1">Recent <span class="hot">work</span></h2>
     </div>
-    <div id="pf-filters" class="no-scrollbar flex max-w-full flex-nowrap gap-2 overflow-x-auto sm:flex-wrap" role="group" aria-label="Filter portfolio">
+    <div id="pf-filters" class="wk-tray no-scrollbar" role="group" aria-label="Filter portfolio">
       {filters.map((f, i) => (
-        <button
-          type="button"
-          data-filter={f}
-          aria-pressed={i === 0 ? 'true' : 'false'}
-          class={`${PILL_BASE} ${i === 0 ? PILL_ON : PILL_OFF}`}
-        >{f === 'All' ? <span>All</span> : f}</button>
+        <button type="button" class="pf-btn" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>
       ))}
     </div>
   </div>
-  <div id="pf-grid" class="relative mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 [grid-auto-flow:dense]" set:html={cards}>
-  </div>
-  <div class="mt-8 text-center">
-    <a href="/portfolio" class="btn-active inline-block rounded-full bg-dark px-8 py-3.5 text-sm font-bold text-white hover:bg-slate-800">View all work →</a>
+  <div id="pf-grid" class="wk-list" aria-live="polite" set:html={rows}></div>
+  <div class="wk-foot">
+    <div class="wk-nav">
+      <button type="button" class="wk-arrow" id="wk-prev" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" class="wk-arrow" id="wk-next" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <span class="wk-count" id="wk-count">01 / 01</span>
+      <span class="wk-bar" aria-hidden="true"><i id="wk-fill"></i></span>
+    </div>
+    <a href="/portfolio" class="rd-btn rd-btn-ink wk-all">View all work <span class="ar" aria-hidden="true">→</span></a>
   </div>
   <dialog id="pf-lightbox" class="rounded-2xl p-0 backdrop:bg-slate-950/70 max-w-3xl w-[calc(100%-2rem)]">
     <div class="relative">
@@ -72,119 +62,92 @@ const PILL_OFF = 'border-gray-300 text-gray-700 hover:bg-gray-100 bg-white';
   </dialog>
 </section>
 <script>
-  import { categoriesFrom, fetchCategories, fetchPortfolio, portfolioCardHTML } from '../lib/portfolio';
+  import { categoriesFrom, fetchCategories, fetchPortfolio } from '../lib/portfolio';
+  import { workRowHTML } from '../lib/workrows';
 
-  // Ukuran bento diacak setiap refresh: multiset W,W,S,S,S,S = 8 sel = 2 baris penuh.
-  const CLS: Record<string, string[]> = {
-    w: ['md:col-span-2'],
-    s: [],
-  };
-  const ASP: Record<string, string> = { w: 'aspect-[16/9]', s: 'aspect-[4/3]' };
-  const ASPECTS = ['aspect-square', 'aspect-[16/9]', 'aspect-[3/4]', 'aspect-[4/3]'];
-  const SPANS = ['md:col-span-2', 'md:row-span-2'];
-
-  const grid = document.getElementById('pf-grid');
+  const list = document.getElementById('pf-grid');
+  const tray = document.getElementById('pf-filters');
+  const count = document.getElementById('wk-count');
+  const fill = document.getElementById('wk-fill') as HTMLElement | null;
+  const prev = document.getElementById('wk-prev') as HTMLButtonElement | null;
+  const next = document.getElementById('wk-next') as HTMLButtonElement | null;
   const dialog = document.getElementById('pf-lightbox') as HTMLDialogElement | null;
-  const dialogImg = document.getElementById('pf-lightbox-img') as HTMLImageElement | null;
-  const dialogCap = document.getElementById('pf-lightbox-cap');
-  const pillBase = 'pf-btn btn-active shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:px-4 sm:py-2 sm:text-sm';
-  const pillOn = 'bg-black text-white border-black';
-  const pillOff = 'border-gray-300 text-gray-700 hover:bg-gray-100 bg-white';
+  const dImg = document.getElementById('pf-lightbox-img') as HTMLImageElement | null;
+  const dCap = document.getElementById('pf-lightbox-cap');
 
-  let cards: HTMLElement[] = [];
-  let pills: HTMLButtonElement[] = [];
+  let active = 'All';
+  let page = 0;
+  const per = () => (innerWidth >= 761 ? 2 : 1);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const rows = () => Array.from(list?.querySelectorAll<HTMLElement>('.wk-row') ?? []);
+  const shown = () => rows().filter((r) => active === 'All' || r.dataset.category === active);
 
-  function shuffle() {
-    const deck = ['w', 'w', 's', 's', 's', 's'];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    cards.forEach((card, idx) => {
-      const size = deck[idx % deck.length];
-      const img = card.querySelector('img');
-      SPANS.forEach((c) => card.classList.remove(c));
-      CLS[size].forEach((c) => card.classList.add(c));
-      if (img) {
-        ASPECTS.forEach((c) => img.classList.remove(c));
-        img.classList.add(ASP[size]);
-      }
+  function render(dir = 0) {
+    const vis = shown();
+    const pages = Math.max(1, Math.ceil(vis.length / per()));
+    page = (page + pages) % pages;
+    const on = new Set(vis.slice(page * per(), page * per() + per()));
+    rows().forEach((r) => {
+      const show = on.has(r);
+      r.hidden = !show;
+      r.classList.remove('in-l', 'in-r');
+      if (show && dir) { void r.offsetWidth; r.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
     });
+    if (count) count.textContent = `${pad(page + 1)} / ${pad(pages)}`;
+    if (fill) fill.style.transform = `scaleX(${(page + 1) / pages})`;
+    const solo = pages < 2;
+    if (prev) prev.disabled = solo;
+    if (next) next.disabled = solo;
   }
 
-  function paint(active: string) {
-    pills.forEach((b) => {
-      const on = b.dataset.filter === active;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.className = `${pillBase} ${on ? pillOn : pillOff}`;
-    });
+  function paint() {
+    tray?.querySelectorAll<HTMLButtonElement>('.pf-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === active)));
   }
 
-  function selectFilter(name: string) {
-    paint(name);
-    grid?.classList.toggle('pf-uniform', name !== 'All');
-    cards.forEach((card) => {
-      const show = name === 'All' || card.dataset.category === name;
-      card.classList.toggle('pf-hidden', !show);
-    });
+  function bindPills() {
+    tray?.querySelectorAll<HTMLButtonElement>('.pf-btn').forEach((b) =>
+      b.addEventListener('click', () => { active = b.dataset.filter || 'All'; page = 0; paint(); render(1); }),
+    );
   }
 
-  function bindCards() {
-    cards = Array.from(document.querySelectorAll<HTMLElement>('#pf-grid .pf-item'));
-    shuffle();
-    cards.forEach((card) => {
-      card.addEventListener('click', () => {
-        if (!dialog || !dialogImg || !dialogCap) return;
-        dialogImg.src = card.dataset.full || '';
-        dialogImg.alt = card.dataset.title || '';
-        dialogCap.textContent = card.dataset.title || '';
-        dialog.showModal();
-      });
-    });
-  }
-
-  function renderFilters(names: string[]) {
-    const wrap = document.getElementById('pf-filters');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    names.forEach((name, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.filter = name;
-      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      b.className = `${pillBase} ${i === 0 ? pillOn : pillOff}`;
-      b.textContent = name;
-      b.addEventListener('click', () => selectFilter(name));
-      wrap.appendChild(b);
-    });
-    pills = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.pf-btn'));
-  }
-
-  pills = Array.from(document.querySelectorAll<HTMLButtonElement>('#pf-filters .pf-btn'));
-  pills.forEach((b) => b.addEventListener('click', () => selectFilter(b.dataset.filter || 'All')));
-  bindCards();
-  document.getElementById('pf-lightbox-close')?.addEventListener('click', () => dialog?.close());
-  dialog?.addEventListener('click', (ev) => {
-    if (ev.target === dialog) dialog.close();
+  list?.addEventListener('click', (e) => {
+    const hero = (e.target as HTMLElement).closest<HTMLElement>('.wk-hero');
+    if (!hero || !dialog || !dImg || !dCap) return;
+    dImg.src = hero.dataset.full || '';
+    dImg.alt = hero.dataset.title || '';
+    dCap.textContent = hero.dataset.title || '';
+    dialog.showModal();
   });
+  let sx = 0, sy = 0;
+  list?.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  list?.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { page += dx < 0 ? 1 : -1; render(dx < 0 ? 1 : -1); }
+  }, { passive: true });
+  prev?.addEventListener('click', () => { page--; render(-1); });
+  next?.addEventListener('click', () => { page++; render(1); });
+  let lastPer = per();
+  addEventListener('resize', () => { if (per() !== lastPer) { lastPer = per(); page = 0; render(); } });
+  document.getElementById('pf-lightbox-close')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
+
+  bindPills();
+  render();
 
   // Segarkan dari API: item baru dari admin muncul tanpa rebuild landing.
   void (async () => {
-    const [list, cats] = await Promise.all([fetchPortfolio(6), fetchCategories()]);
-    const section = grid?.closest('section');
-    // Admin belum punya karya: sembunyikan section, jangan tampilkan kotak kosong.
-    if (list.length === 0) {
-      section?.setAttribute('hidden', '');
-      return;
-    }
+    const [items, cats] = await Promise.all([fetchPortfolio(6), fetchCategories()]);
+    const section = list?.closest('section');
+    if (items.length === 0) { section?.setAttribute('hidden', ''); return; }
     section?.removeAttribute('hidden');
-    if (grid) {
-      grid.innerHTML = list
-        .map((p, i) => portfolioCardHTML(p, i > 3 ? 'max-md:hidden' : ''))
-        .join('');
-      bindCards();
+    if (list) list.innerHTML = items.map((p, i) => workRowHTML(p, i)).join('');
+    const names = cats.length > 0 ? cats.map((c) => c.name) : categoriesFrom(items);
+    if (tray && names.length > 0) {
+      tray.innerHTML = ['All', ...names].map((n) => `<button type="button" class="pf-btn" data-filter="${n.replace(/"/g, '&quot;')}">${n.replace(/</g, '&lt;')}</button>`).join('');
+      if (!['All', ...names].includes(active)) active = 'All';
+      bindPills();
+      paint();
     }
-    const names = cats.length > 0 ? cats.map((c) => c.name) : categoriesFrom(list);
-    if (names.length > 0) renderFilters(['All', ...names]);
+    render();
   })();
 </script>

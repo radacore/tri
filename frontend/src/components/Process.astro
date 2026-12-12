@@ -1,7 +1,7 @@
 ---
-// "Watch a brand get built": satu layar. Papan di kanan memutar SATU tahap
-// pada satu waktu (brief → sketsa → konstruksi → warna & tipe → peluncuran)
-// secara otomatis saat terlihat; tahap bisa diklik, kursor di papan menjeda.
+// "Watch a brand get built": section dipin. Papan di kanan menampilkan SATU
+// tahap pada satu waktu (brief → sketsa → konstruksi → warna & tipe → peluncuran),
+// berganti halus mengikuti scroll. Diikuti revisi + isi brand kit.
 const STEPS = [
   ['Brief', "Five minutes, no discovery call. Who you are, who you're for, who you're up against."],
   ['Sketch', 'Dozens of directions, drawn by hand by a senior designer. Only the strongest make the cut.'],
@@ -26,7 +26,7 @@ const SWATCHES = [['#3b2417', 'Espresso'], ['#f6e7d0', 'Cream'], ['#ff6a2b', 'Su
       <div class="track"><i id="ptrack"></i></div>
       <ol class="steps" id="steps">
         {STEPS.map(([t, d], i) => (
-          <li class={i === 0 ? 'on' : ''} data-i={i}><h3><span class="n">{String(i + 1).padStart(2, '0')}</span>{t}</h3><p>{d}</p></li>
+          <li class={i === 0 ? 'on' : ''}><h3><span class="n">{String(i + 1).padStart(2, '0')}</span>{t}</h3><p>{d}</p></li>
         ))}
       </ol>
     </div>
@@ -82,11 +82,37 @@ const SWATCHES = [['#3b2417', 'Espresso'], ['#f6e7d0', 'Cream'], ['#ff6a2b', 'Su
 </section>
 
 <section class="after" aria-label="Revisions and delivery">
-  <div class="rd-wrap after-grid">
-    <div class="rv"><p class="rd-kicker">06 · After hour 48</p><h3>Revisions</h3><p>Revision rounds until it feels exactly right: 2 on Logo, unlimited on the identity packages.</p>
-      <div class="vers" aria-hidden="true"><span>v1</span><i></i><span>v2</span><i></i><span class="ok">Final ✓</span></div></div>
-    <div class="rv"><p class="rd-kicker">07 · Delivery</p><h3>Your full brand kit</h3><p>Vector files, colors, fonts, mockups and a social pack, ready to use the same day.</p>
-      <ul class="kit"><li>SVG</li><li>AI</li><li>EPS</li><li>PDF</li><li>PNG</li><li><b>Aa</b>Fonts</li><li><i style="background:#3b2417"></i><i style="background:#e9a36b"></i><i style="background:#f6e7d0"></i>&nbsp;Colors</li><li>Mockups</li><li>Social pack</li></ul></div>
+  <div class="rd-wrap ac-grid">
+    <article class="ac rv">
+      <div class="ac-vis rev-vis" aria-hidden="true">
+        <div class="ver v1"><svg viewBox="0 0 44 44"><path d="M5 37A8.5 8.5 0 0 1 22 37A8.5 8.5 0 0 1 39 37" fill="none" stroke="#9aa1ad" stroke-width="2.2" stroke-dasharray="3 3" /><circle cx="22" cy="17" r="4.5" fill="none" stroke="#9aa1ad" stroke-width="2" stroke-dasharray="2 2" /></svg><span>v1 · sketch</span></div>
+        <div class="ver v2"><svg viewBox="0 0 44 44"><path d="M5 37A8.5 8.5 0 0 1 22 37A8.5 8.5 0 0 1 39 37" fill="none" stroke="#0d0d0e" stroke-width="5" /><circle cx="22" cy="17" r="4.5" fill="#0d0d0e" /></svg><span>v2 · refined</span></div>
+        <div class="ver v3"><svg viewBox="0 0 44 44"><path d="M5 37A8.5 8.5 0 0 1 22 37A8.5 8.5 0 0 1 39 37" fill="none" stroke="#f6e7d0" stroke-width="6" /><circle cx="22" cy="17" r="4.5" fill="#ff6a2b" /></svg><b>Morrow</b><span class="ok">Final ✓</span></div>
+      </div>
+      <div class="ac-txt">
+        <p class="rd-kicker">06 · After hour 48</p>
+        <h3>Revisions</h3>
+        <p>Revision rounds until it feels exactly right: 2 on Logo, unlimited on the identity packages.</p>
+        <div class="ac-meta"><span><b>2</b> rounds on Logo</span><span><b>∞</b> on identity packages</span></div>
+      </div>
+    </article>
+    <article class="ac rv">
+      <div class="ac-vis kit-vis" aria-hidden="true">
+        <ul class="kgrid">
+          <li class="kf" style="--c:#0158fe"><span class="doc"><b>SVG</b></span><small>svg</small></li><li class="kf" style="--c:#d9480f"><span class="doc"><b>AI</b></span><small>ai</small></li><li class="kf" style="--c:#5c3d2e"><span class="doc"><b>EPS</b></span><small>eps</small></li><li class="kf" style="--c:#e03131"><span class="doc"><b>PDF</b></span><small>pdf</small></li><li class="kf" style="--c:#2b8a3e"><span class="doc"><b>PNG</b></span><small>png</small></li>
+          <li class="kt kt-font"><b>Aa</b><small>fonts</small></li>
+          <li class="kt kt-col"><span><i style="background:#3b2417"></i><i style="background:#f6e7d0"></i><i style="background:#ff6a2b"></i></span><small>colors</small></li>
+          <li class="kt kt-mock"><svg viewBox="0 0 44 44"><path d="M12 12h20l-2.5 24q-7.5 2-15 0z" fill="#fffaf2" stroke="#3b2417" stroke-width="1.6" /><rect x="10" y="9" width="24" height="4" rx="1.5" fill="#3b2417" /><circle cx="22" cy="24" r="4" fill="#3b2417" /></svg><small>mockups</small></li>
+          <li class="kt kt-soc"><svg viewBox="0 0 44 44"><rect x="13" y="5" width="18" height="34" rx="4" fill="#0d0d0e" /><rect x="15" y="9" width="14" height="14" rx="2" fill="#3b2417" /><circle cx="22" cy="16" r="2.5" fill="#ff6a2b" /><rect x="15" y="25" width="14" height="3" rx="1.5" fill="#fff" opacity=".6" /><rect x="15" y="30" width="9" height="3" rx="1.5" fill="#fff" opacity=".35" /></svg><small>social</small></li>
+        </ul>
+        <div class="kzip"><span class="zi"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg></span><span class="zn"><b>morrow-brand-kit.zip</b><small>48 files · ready to use</small></span><span class="zbar"><i></i></span></div>
+      </div>
+      <div class="ac-txt">
+        <p class="rd-kicker">07 · Delivery</p>
+        <h3>Your full brand kit</h3>
+        <p>Vector files, colors, fonts, mockups and a social pack, ready to use the same day.</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -119,35 +145,16 @@ const SWATCHES = [['#3b2417', 'Espresso'], ['#f6e7d0', 'Cream'], ['#ff6a2b', 'Su
       stages[i].style.setProperty('--t', String(t));
       hour.textContent = String(Math.round(p * 48)).padStart(2, '0');
       track.style.transform = `scaleX(${p})`;
+      steps.forEach((li, k) => (li as HTMLElement).style.setProperty('--t', k === i ? String(t) : '0'));
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       sec.classList.add('static'); draw(1);
     } else {
-      // diputar otomatis: tiap tahap 3,4 detik, tahan sebentar di akhir, lalu ulang
-      const STEP = 3400, HOLD = 2200, TOTAL = STEP * 5;
-      let p = 0, raf = 0, lastT = 0, visible = false, hover = false, hold = 0;
-      const tick = (now: number) => {
-        raf = 0;
-        const dt = Math.min(64, now - (lastT || now)); lastT = now;
-        if (!hover) {
-          if (p >= 0.9999) { hold += dt; if (hold > HOLD) { hold = 0; p = 0; cur = -1; last = -1; } }
-          else p = Math.min(0.9999, p + dt / TOTAL);
-        }
-        draw(p);
-        steps.forEach((li, k) => (li as HTMLElement).style.setProperty('--t', k === cur ? String(clamp(p * 5 - k)) : '0'));
-        if (visible) raf = requestAnimationFrame(tick);
-      };
-      const start = () => { if (!raf && visible) { lastT = 0; raf = requestAnimationFrame(tick); } };
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { threshold: 0.35 }).observe(sec);
-      board.addEventListener('pointerenter', () => { hover = true; });
-      board.addEventListener('pointerleave', () => { hover = false; });
-      steps.forEach((li, k) => {
-        (li as HTMLElement).tabIndex = 0;
-        const go = () => { p = k / 5 + 0.0001; hold = 0; last = -1; draw(p); };
-        li.addEventListener('click', go);
-        li.addEventListener('keydown', (e) => { const ke = e as KeyboardEvent; if (ke.key === 'Enter' || ke.key === ' ') { ke.preventDefault(); go(); } });
-      });
-      draw(0);
+      let ticking = false;
+      const run = () => { ticking = false; const r = sec.getBoundingClientRect(); draw(-r.top / (r.height - innerHeight)); };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+      addEventListener('resize', run);
+      run();
     }
   }
   const rvs = document.querySelectorAll('.after .rv');
