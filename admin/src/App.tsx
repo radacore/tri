@@ -19,6 +19,7 @@ const CategoriesPage = lazy(() => import("./pages/CategoriesPage"));
 const IdentityPage = lazy(() => import("./pages/IdentityPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const SeoPage = lazy(() => import("./pages/SeoPage"));
+const AgentPage = lazy(() => import("./pages/AgentPage"));
 
 const qc = new QueryClient({
   defaultOptions: {
@@ -56,6 +57,7 @@ export default function App() {
                 <Route index element={<DashboardPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="orders/board" element={<BoardPage />} />
+                <Route path="assistant" element={<AgentPage />} />
                 <Route path="portfolio" element={<PortfolioPage />} />
                 <Route path="case-studies" element={<CaseStudiesPage />} />
                 <Route path="case-studies/new" element={<CaseStudyEditorPage />} />

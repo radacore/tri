@@ -98,6 +98,15 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 		// Auth (rate limited)
 		r.With(mw.RateLimitLogin).Post("/auth/login", handlers.Login(pool, cfg))
 
+		// Agent AI "BrandingPulse PM": token khusus, baca order + tulis laporan saja
+		r.Route("/agent", func(r chi.Router) {
+			r.Use(mw.RateLimitAgent, mw.AgentAuth(cfg.AgentAPIToken))
+			r.Get("/summary", handlers.AgentSummary(pool))
+			r.Get("/orders", handlers.AgentOrders(pool))
+			r.Get("/inbox", handlers.AgentInbox())
+			r.Post("/reports", handlers.AgentCreateReport(pool))
+		})
+
 		// Admin (JWT protected)
 		r.Group(func(r chi.Router) {
 			r.Use(mw.JWTAuth(cfg.JWTSecret))
@@ -142,6 +151,9 @@ func New(pool *pgxpool.Pool, cfg *config.Config) http.Handler {
 			r.Post("/admin/upload", handlers.UploadFile(cfg))
 			r.With(mw.RateLimitLogin).Post("/admin/change-password", handlers.ChangePassword(pool, cfg))
 			r.Get("/admin/settings", handlers.GetSettings(pool))
+			// Laporan agent AI
+			r.Get("/admin/agent/reports", handlers.AdminListAgentReports(pool))
+			r.Put("/admin/agent/drafts/{id}", handlers.AdminUpdateAgentDraft(pool))
 			r.Put("/admin/settings/{key}", handlers.UpdateSetting(pool))
 		})
 	})

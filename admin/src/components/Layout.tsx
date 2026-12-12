@@ -14,8 +14,7 @@ import {
   Quote,
   Settings,
   ShoppingCart,
-  X,
-} from "lucide-react";
+  X, Bot } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
 const GROUPS: {
@@ -27,6 +26,7 @@ const GROUPS: {
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard },
       { to: "/orders", label: "Orders", icon: ShoppingCart },
+      { to: "/assistant", label: "AI Assistant", icon: Bot },
       { to: "/portfolio", label: "Portfolio", icon: Images },
       { to: "/case-studies", label: "Case Studies", icon: BarChart2 },
       { to: "/blog", label: "Blog", icon: Newspaper },

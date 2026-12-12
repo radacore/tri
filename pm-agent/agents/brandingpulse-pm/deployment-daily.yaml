@@ -1,0 +1,14 @@
+agent: ./agent.md
+environment_id: ./environment.yaml
+async_tools: {type: enabled}
+vault_ids: []          # diisi ID vlt_... setelah vault dibuat (lihat README)
+# Batas biaya per run: $1.00
+budget: {type: limit, max_list_cost: {amount: "100", currency: USD}}
+# Mati sampai baris di bawah di-uncomment lalu di-apply. Untuk mematikan lagi: apply `schedule: null`.
+# schedule: {type: cron, expression: "0 8 * * *", timezone: Asia/Jakarta}
+initial_events:
+  - type: user.message
+    content:
+      - type: text
+        text: |
+          Prepare today's daily report for the BrandingPulse owner and save it with POST /reports.

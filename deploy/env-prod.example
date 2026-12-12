@@ -10,3 +10,6 @@ FRONTEND_URL=https://brandingpulse.co
 ALLOWED_ORIGINS=https://brandingpulse.co,https://www.brandingpulse.co
 TRUST_PROXY_HEADERS=1
 UPLOAD_DIR=/var/lib/brandingpulse/uploads
+# Token agent AI "BrandingPulse PM" (hanya baca order + tulis laporan). Kosong = endpoint /api/v1/agent mati.
+# Generate: openssl rand -hex 32  — simpan nilai yang sama di vault Claude, bukan di repo.
+AGENT_API_TOKEN=

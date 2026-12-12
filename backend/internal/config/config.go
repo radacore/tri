@@ -16,6 +16,8 @@ type Config struct {
 	AdminEmail        string
 	AdminPasswordHash string
 	UploadDir         string
+	// AgentAPIToken: token khusus agent AI (hanya-baca + tulis laporan). Kosong = endpoint agent mati.
+	AgentAPIToken string
 }
 
 func splitCSV(s string) []string {
@@ -95,5 +97,20 @@ func Load() *Config {
 		AdminEmail:        getenv("ADMIN_EMAIL", "admin@brandingpulse.co"),
 		AdminPasswordHash: getenv("ADMIN_PASSWORD_HASH", ""),
 		UploadDir:         getenv("UPLOAD_DIR", "uploads"),
+		AgentAPIToken:     agentToken(),
 	}
+}
+
+// agentToken mengembalikan AGENT_API_TOKEN bila cukup kuat (>= 32 karakter),
+// selain itu kosong sehingga semua endpoint /agent dimatikan.
+func agentToken() string {
+	t := strings.TrimSpace(os.Getenv("AGENT_API_TOKEN"))
+	if t == "" {
+		return ""
+	}
+	if len(t) < 32 || weakSecrets[strings.ToLower(t)] {
+		log.Println("WARN: AGENT_API_TOKEN terlalu pendek (< 32 karakter); endpoint agent dimatikan.")
+		return ""
+	}
+	return t
 }

@@ -1,0 +1,2 @@
+# Sandbox hanya bisa menghubungi API BrandingPulse.
+config: {type: cloud, networking: {type: limited, allowed_hosts: [brandingpulse.co]}}
