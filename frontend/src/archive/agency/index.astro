@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Hero from '../../components/Hero.astro';
+import Manifesto from '../../components/Manifesto.astro';
+import ClientLogos from '../../components/ClientLogos.astro';
+import CaseStudyCard from '../../components/CaseStudyCard.astro';
+import PortfolioGrid from '../../components/PortfolioGrid.astro';
+import Process from '../../components/Process.astro';
+import Designers from '../../components/Designers.astro';
+import Studio from '../../components/Studio.astro';
+import Compare from '../../components/Compare.astro';
+import StoryReel from '../../components/StoryReel.astro';
+import Inside from '../../components/Inside.astro';
+import PricingTable from '../../components/PricingTable.astro';
+import TestimonialCard from '../../components/TestimonialCard.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import Footer from '../../components/Footer.astro';
+import StickyBar from '../../components/StickyBar.astro';
+import { DEMO_CONTENT, FALLBACK_CASES, fetchList, type CaseStudy } from '../../lib/api';
+
+// Case study diambil saat build supaya yang diubah admin ikut tampil.
+// API menjawab = datanya otoritatif, termasuk saat kosong: section disembunyikan
+// daripada menampilkan case study contoh yang bukan milik klien. Kartu contoh
+// hanya dipakai bila PUBLIC_DEMO_CONTENT=1.
+const caseRes = await fetchList<CaseStudy>('/case-studies?limit=4');
+const cases: CaseStudy[] = caseRes.ok ? caseRes.items : DEMO_CONTENT ? FALLBACK_CASES : [];
+const tstRes = await fetchList<{ id: string }>('/testimonials?limit=1');
+const hasTestimonials = tstRes.ok ? tstRes.items.length > 0 : DEMO_CONTENT;
+---
+<BaseLayout>
+  <Navbar />
+  <main id="main-content">
+    <!-- 01 / HERO -->
+    <Hero />
+    <!-- 02 / CLIENT LOGOS -->
+    <ClientLogos />
+    <StoryReel />
+    <!-- 03 / CASE STUDIES -->
+    {cases.length > 0 && (
+    <section id="case-studies" class="reveal mx-auto max-w-content px-5 py-16 sm:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary" data-site="sections.cases_kicker">Case studies</p>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight" data-site="sections.cases_title" data-hot="1">Selected <span class="hot">projects</span></h2>
+        </div>
+        <div class="cs-links flex flex-wrap justify-center gap-2">
+          <a href="/case-studies" data-site="sections.cases_all" class="btn-active rounded-full bg-white px-5 py-2.5 text-sm font-bold ring-1 ring-slate-200 hover:ring-primary hover:text-primary">All projects →</a>
+        </div>
+      </div>
+      <div class="cs-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        {cases.map((c, i) => (
+          <CaseStudyCard index={i} slug={c.slug} title={c.title} client={c.client ?? c.title} industry={c.industry ?? ''} result={c.result ?? ''} mockup={c.mockup || c.hero_image || ''} logo={c.logo || ''} excerpt={c.excerpt ?? c.content ?? ''} />
+        ))}
+      </div>
+    </section>
+    )}
+    <!-- 05 / PORTFOLIO -->
+    <PortfolioGrid />
+    <!-- 05b / MANIFESTO -->
+    <Manifesto />
+    <!-- 06 / PROCESS (how it works) + DESIGNERS -->
+    <Process />
+    <Designers />
+    <!-- 06b / STUDIO + COMPARE -->
+    <Studio />
+    <Compare />
+    <Inside />
+    <!-- 07 / PRICING -->
+    <div id="pricing" class="reveal"><PricingTable /></div>
+    <!-- 08 / TESTIMONIALS -->
+    <TestimonialCard />
+    <!-- 10 / FAQ -->
+    <div id="faq" class="reveal"><FAQ /></div>
+    <!-- 11 / CTA -->
+    <CTABanner />
+  </main>
+  <!-- 12 / FOOTER -->
+  <Footer />
+  <StickyBar />
+</BaseLayout>
