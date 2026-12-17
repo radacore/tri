@@ -101,7 +101,7 @@ function DraftCard({ d }: { d: Draft }) {
         </div>
       </div>
       {d.reason && <p className="mt-2 text-xs text-ink-secondary">Why: {d.reason}</p>}
-      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2 text-xs font-medium text-[#0158fe]">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2 text-xs font-medium text-[#4f58b8]">
         {open ? "Hide draft" : "Show draft"}
       </button>
       {open && <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-surface-muted p-3 font-sans text-sm text-ink-primary">{d.body}</pre>}
@@ -180,7 +180,7 @@ function StatusCard() {
         aria-checked={on}
         disabled={m.isPending}
         onClick={() => m.mutate(!on)}
-        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${on ? "border border-[#d6e5e4] text-ink-primary hover:bg-surface-muted" : "bg-[#0158fe] text-white hover:bg-[#0147d4]"}`}
+        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${on ? "border border-[#d6e5e4] text-ink-primary hover:bg-surface-muted" : "bg-[#4f58b8] text-white hover:bg-[#0147d4]"}`}
       >
         <Power className="h-4 w-4" />
         {m.isPending ? "Saving…" : on ? "Turn off" : "Turn on"}
@@ -268,7 +268,7 @@ function HistoryPanel({ selected, onSelect }: { selected: number | null; onSelec
                   <li key={`r${it.id}`}>
                     <button type="button" onClick={() => onSelect(it.id)}
                       className={`flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition ${selected === it.id ? "bg-[#eef4ff] ring-1 ring-[#bcd3ff]" : "hover:bg-surface-muted"}`}>
-                      <FileText className="mt-0.5 h-4 w-4 flex-none text-[#0158fe]" />
+                      <FileText className="mt-0.5 h-4 w-4 flex-none text-[#4f58b8]" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-ink-primary">{it.title}</span>
                         <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-ink-secondary">

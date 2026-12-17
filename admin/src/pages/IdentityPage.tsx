@@ -561,7 +561,7 @@ export default function IdentityPage() {
                   <input
                     className="input"
                     value={t.delivery ?? ""}
-                    placeholder="Delivered in 48 hours"
+                    placeholder="Delivered in 5 days"
                     onChange={(e) => setTiers((tiers ?? []).map((x, j) => (j === i ? { ...x, delivery: e.target.value } : x)))}
                   />
                 </div>
