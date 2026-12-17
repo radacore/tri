@@ -263,7 +263,12 @@ img,svg{display:block}
 .proc{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:start}
 .tl{grid-column:1/span 5;position:relative;list-style:none;margin:0;padding:4px 0 0 56px}
 .tl::before{content:"";position:absolute;left:9px;top:14px;bottom:14px;width:1px;background:repeating-linear-gradient(180deg,rgba(13,13,14,.25) 0 4px,transparent 4px 9px)}
-.tl-fill{position:absolute;left:8px;top:14px;width:3px;border-radius:2px;height:calc((100% - 28px)*var(--p,0));background:var(--blue)}
+.tl-fill{position:absolute;left:8px;top:14px;width:3px;border-radius:2px;height:calc((100% - 28px)*var(--p,0));background:linear-gradient(180deg,rgba(102,112,208,.35),var(--blue) 30%,#8f97ff);box-shadow:0 0 8px rgba(102,112,208,.95),0 0 22px rgba(79,88,184,.6),0 0 46px rgba(79,88,184,.32);overflow:visible}
+.tl-fill::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent 0,rgba(255,255,255,.95) 50%,transparent 100%) 0 0/100% 90px no-repeat;animation:tlrun 2.2s linear infinite;mix-blend-mode:screen}
+.tl-fill::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#a9afff 55%,rgba(143,151,255,0) 72%);box-shadow:0 0 10px 3px rgba(143,151,255,.85),0 0 26px 8px rgba(79,88,184,.45);animation:tlglow 1.8s ease-in-out infinite}
+@keyframes tlrun{from{background-position:0 -90px}to{background-position:0 calc(100% + 90px)}}
+@keyframes tlglow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.tl-fill::before,.tl-fill::after{animation:none}}
 .st{position:relative;padding-bottom:clamp(56px,10vh,104px);color:#b5b8be;transition:color .5s;cursor:pointer}
 .st:hover h3{color:var(--ink)}
 .st h3{transition:color .3s}
@@ -271,7 +276,8 @@ img,svg{display:block}
 .st .dot{position:absolute;left:-56px;top:4px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #cfd2d7;display:grid;place-items:center;transition:box-shadow .5s var(--ease)}
 .st .dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--blue);transform:scale(0);transition:transform .5s var(--ease)}
 .st.done .dot{box-shadow:inset 0 0 0 1.5px var(--blue)}
-.st.on .dot{box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 8px rgba(79,88,184,.12)}
+.st.on .dot{box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 8px rgba(79,88,184,.12),0 0 18px 4px rgba(102,112,208,.45)}
+.st.on .dot::after{box-shadow:0 0 8px 2px rgba(143,151,255,.9)}
 .st.done .dot::after,.st.on .dot::after{transform:scale(1)}
 .st.on{color:var(--ink)}.st.done{color:var(--ink-2)}
 .st .lbl{color:inherit}
@@ -469,6 +475,26 @@ img,svg{display:block}
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important;transition-delay:0s!important}
   .rv{opacity:1;transform:none}.ln>span{transform:none}
 }
+/* ---- tidy pass: balanced type + aligned columns on every device ---- */
+.d,h1,h2,h3,h4{text-wrap:balance}
+p,dd,li,blockquote{text-wrap:pretty}
+.stats div{display:grid;grid-template-columns:minmax(92px,auto) 1fr;align-items:baseline;justify-content:initial}
+.stats dd{text-align:left}
+.acc button{align-items:baseline}.acc .x{align-self:center}
+.f-mid .hov{white-space:nowrap}
+@media (max-width:720px){
+  .hero-foot{row-gap:22px}
+  .hero-foot .ctas,.cta-row .ctas{display:grid;grid-template-columns:1fr;gap:10px}
+  .hero-foot .ctas .btn,.cta-row .ctas .btn{width:100%;justify-content:center}
+  .stats{grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+  .stats div{display:flex;flex-direction:column;gap:6px;border-bottom:0;padding:16px 0 0}
+  .stats div+div{padding-left:14px;border-left:1px solid var(--line-2)}
+  .stats div:not(:last-child){padding-right:10px}
+  .stats dt{font-size:20px;letter-spacing:-.02em}.stats dd{font-size:12.5px;line-height:1.35}
+  .sec-head .aside{display:none}
+  .f-mid{flex-direction:column;align-items:flex-start;gap:14px}
+}
+
 </style>
 </head>
 <body>
@@ -527,7 +553,7 @@ img,svg{display:block}
       <dl class="stats rv" style="--d:4">
         <div><dt>500+</dt><dd>clients worldwide</dd></div>
         <div><dt>4.9/5</dt><dd>client satisfaction</dd></div>
-        <div><dt>100% yours</dt><dd>every source file included</dd></div>
+        <div><dt>100%</dt><dd>source files yours</dd></div>
       </dl>
     </div>
   </div>
