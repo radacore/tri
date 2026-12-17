@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       // Redesign 2026: oranye + editorial terang
-      colors: { primary: '#0158FE', 'primary-hover': '#2177FE', subtle: '#E2E7F9', dark: '#0D0D0E', paper: '#FFFFFF' },
+      colors: { primary: '#4F58B8', 'primary-hover': '#6670D0', subtle: '#E4E6F6', dark: '#0D0D0E', paper: '#FFFFFF' },
       maxWidth: { content: '1200px' },
       fontFamily: {
         sans: ['Instrument Sans', 'system-ui', 'sans-serif'],

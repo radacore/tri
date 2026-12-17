@@ -3,7 +3,7 @@
 import { MOCKS, MARKS, logo, esc, mix, onColor, type Brand } from './brandmarks';
 import type { PortfolioCard } from './portfolio';
 
-const PAL = ['#0158fe', '#14532d', '#1e1b4b', '#7c2d12', '#9d174d', '#0f766e', '#27272a', '#4c1d95'];
+const PAL = ['#4f58b8', '#14532d', '#1e1b4b', '#7c2d12', '#9d174d', '#0f766e', '#27272a', '#4c1d95'];
 const MARK_KEYS = Object.keys(MARKS);
 
 const hash = (s: string) => {

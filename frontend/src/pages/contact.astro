@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
+import Navbar from '../components/StudioNav.astro';
+import Footer from '../components/StudioFooter.astro';
 ---
 <BaseLayout title="Contact BrandingPulse | Logo & Brand Identity Design" description="Questions about a logo or brand identity project? Email hello@brandingpulse.co and a designer replies within one business day." breadcrumbs={[{ name: "Contact", path: "/contact/" }]}>
   <Navbar />
@@ -9,10 +9,10 @@ import Footer from '../components/Footer.astro';
     <div>
       <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary" data-site="pages.contact_kicker">Contact</p>
       <h1 class="mt-2 text-4xl font-extrabold tracking-tight" data-site="pages.contact_title">Say hello</h1>
-      <p class="mt-3 text-slate-500" data-site="pages.contact_sub">Average reply time: under 4 business hours.</p>
+      <p class="mt-3 text-slate-500" data-site="pages.contact_sub">A real designer replies, usually within the hour.</p>
       <ul class="mt-6 space-y-3 text-sm">
         <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200" style="border-radius:20px"><strong>Email</strong><br /><a class="text-primary font-bold" data-site-href="contact.email_href" href="mailto:hello@brandingpulse.co"><span data-site="contact.email">hello@brandingpulse.co</span></a></li>
-        <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200" style="border-radius:20px"><strong>Hours</strong><br /><span data-site="contact.hours">Mon–Fri, 9:00–18:00 UTC</span></li>
+        <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200" style="border-radius:20px"><strong>Hours</strong><br /><span data-site="contact.hours">Mon–Fri, 9:00–18:00 Istanbul time</span></li>
         <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200" style="border-radius:20px"><strong data-site="pages.contact_else">Elsewhere</strong><br />X · Instagram · Dribbble · LinkedIn</li>
       </ul>
     </div>

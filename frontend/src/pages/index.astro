@@ -11,7 +11,7 @@ try {
 } catch { /* offline */ }
 const title = 'BrandingPulse | Logo & Brand Identity Studio';
 const description = 'Logos and brand identities that make young companies look established from day one. Drawn by hand by a senior designer, built on research, every file yours.';
-const ogImage = seo.og_image ? (/^https?:/i.test(seo.og_image) ? seo.og_image : site + seo.og_image) : `${site}/og-cover.jpg?v=2`;
+const ogImage = seo.og_image ? (/^https?:/i.test(seo.og_image) ? seo.og_image : site + seo.og_image) : `${site}/og-cover.jpg?v=3`;
 const gaId = typeof seo.ga_id === 'string' && /^(G|UA|AW|DC)-[A-Z0-9-]+$/i.test(seo.ga_id.trim()) ? seo.ga_id.trim() : '';
 const plans: [string, number, string][] = [
   ['Logo', 256, '2 concept designs, 5 revisions, brand color, mockups, presentation, vector and source files. Delivered in 5 days.'],

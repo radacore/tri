@@ -1,0 +1,32 @@
+---
+import { B_SVG, ARW_U } from '../lib/brand';
+---
+<footer class="sx-foot">
+  <div class="sx-in">
+    <div class="sx-f-top">
+      <div class="about">
+        <a href="/" aria-label="BrandingPulse home" set:html={B_SVG} />
+        <p>Designing the pulse of ambitious brands. Logo and brand identity, drawn by hand.</p>
+      </div>
+      <nav aria-label="Product"><h4>Product</h4><ul><li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/order">Order</a></li></ul></nav>
+      <nav aria-label="Company"><h4>Company</h4><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+      <nav aria-label="Legal"><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></nav>
+      <div class="local">Studio time, Istanbul<b id="sx-clock">--:--</b></div>
+    </div>
+    <div class="sx-f-mid">
+      <span>© {new Date().getFullYear()} BrandingPulse. Designed by hand. Never by AI.</span>
+      <a class="sx-hov" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top <span class="sx-arw u" set:html={ARW_U + ARW_U} /></a>
+    </div>
+    <div class="sx-f-wm" aria-hidden="true">BrandingPulse</div>
+  </div>
+</footer>
+<script is:inline>
+(function () {
+  var c = document.getElementById('sx-clock');
+  if (!c) return;
+  var t = function () {
+    try { c.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()) + ' TRT'; } catch (e) {}
+  };
+  t(); setInterval(t, 30000);
+})();
+</script>

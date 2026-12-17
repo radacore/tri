@@ -18,6 +18,7 @@ const {
 } = Astro.props as Props;
 import '../styles/global.css';
 import '../styles/redesign.css';
+import '../styles/studio.css';
 import { API as LP_API_BASE } from '../lib/api';
 const site = (import.meta.env.PUBLIC_SITE_URL ?? 'https://brandingpulse.co').replace(/\/$/, '');
 // SEO dari admin (site_settings.seo): dibaca saat build agar crawler
@@ -34,12 +35,12 @@ try {
 // Nilai kosong dari admin harus jatuh ke fallback: pakai ||, bukan ??,
 // karena site_settings.seo menyimpan string kosong saat field dikosongkan.
 const title =
-  titleProp || seo.default_title || 'Logo & Brand Identity Design in 48 Hours | BrandingPulse';
+  titleProp || seo.default_title || 'BrandingPulse | Logo & Brand Identity Studio';
 const description =
   descProp || seo.default_description ||
-  'Custom logo and brand identity design for startups, drawn by hand by a senior designer. Logo in 48 hours, full identity in days, from $150. You own every file.';
+  'Logos and brand identities that make young companies look established from day one. Drawn by hand by a senior designer, built on research, every file yours.';
 const absolute = (u: string) => (/^https?:\/\//i.test(u) ? u : site + (u.startsWith('/') ? u : `/${u}`));
-const ogImage = imageProp ? absolute(imageProp) : seo.og_image ? absolute(seo.og_image) : `${site}/og-cover.jpg?v=2`;
+const ogImage = imageProp ? absolute(imageProp) : seo.og_image ? absolute(seo.og_image) : `${site}/og-cover.jpg?v=3`;
 const safeGaId = typeof seo.ga_id === 'string' && /^(G|UA|AW|DC)-[A-Z0-9-]+$/i.test(seo.ga_id.trim()) ? seo.ga_id.trim() : '';
 const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 const pathname = Astro.url.pathname;
@@ -51,7 +52,7 @@ const org = {
   url: `${site}/`,
   logo: `${site}/logo.svg`,
   email: 'hello@brandingpulse.co',
-  description: 'Custom logo and brand identity design studio for startups and small businesses.',
+  description: 'Logo and brand identity design studio.',
 };
 // Paket harus sama dengan PricingTable.astro.
 const service = {
@@ -60,7 +61,7 @@ const service = {
   name: 'BrandingPulse',
   url: `${site}/`,
   image: `${site}/og-cover.jpg`,
-  priceRange: '$150 - $572',
+  priceRange: '$256 - $1200',
   areaServed: 'Worldwide',
   parentOrganization: { '@id': `${site}/#organization` },
   serviceType: ['Logo design', 'Brand identity design', 'Visual identity design'],
@@ -68,9 +69,9 @@ const service = {
     '@type': 'OfferCatalog',
     name: 'Logo and brand identity packages',
     itemListElement: [
-      ['Logo', 150, 'One custom logo concept, 2 revisions, brand color and source files. Delivered in 48 hours.'],
-      ['Logo & Visual Identity', 256, 'Two logo concepts, unlimited revisions, fonts, mockups, stationery and source files. Delivered in 5 days.'],
-      ['Logo & Brand Identity', 572, 'Three logo concepts, brand guidelines, brand pattern, social media kit and 10-15 mockups. Delivered in 2-3 weeks.'],
+      ['Logo', 256, '2 concept designs, 5 revisions, brand color, mockups, presentation, vector and source files. Delivered in 5 days.'],
+      ['Logo & Visual Identity', 562, '3 concept designs, unlimited revisions, font selection, stationery design and a presentation with branding research. Delivered in 12 days.'],
+      ['Logo & Brand Identity', 1200, '4 concept designs, advanced branding research, 20+ page brand guidelines, brand pattern, social media kit and 10-15 mockups. Delivered in 3 weeks.'],
     ].map(([name, price, description]) => ({
       '@type': 'Offer',
       name,
@@ -126,7 +127,7 @@ const jsonLd = {
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" data-site-content={imageProp ? undefined : 'media.og_image'} content={ogImage} />
-  <meta name="theme-color" content="#FBFAF7" />
+  <meta name="theme-color" content="#ffffff" />
   {seo.keywords && <meta name="keywords" content={seo.keywords} />}
   {seo.google_verification && <meta name="google-site-verification" content={seo.google_verification} />}
   {seo.bing_verification && <meta name="msvalidate.01" content={seo.bing_verification} />}
@@ -148,7 +149,7 @@ const jsonLd = {
   <noscript><style>.reveal, #cta-banner { opacity: 1 !important; transform: none !important; }</style></noscript>
   <script define:vars={{ lpApiBase: LP_API_BASE }}>window.__lpApiBase = lpApiBase;</script>
 </head>
-<body class="bg-paper text-slate-900 antialiased">
+<body class="sx bg-paper text-slate-900 antialiased">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-dark focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white">Skip to main content</a>
   <slot />
   <script>import '../lib/site.ts';</script>

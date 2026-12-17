@@ -18,3 +18,8 @@ npm run build
 ```
 
 Lalu deploy seperti biasa (lihat `deploy/README.md`).
+
+## Aset lama
+
+`public/` di folder ini menyimpan favicon, logo dan gambar preview (og-cover)
+versi agency. Salin kembali ke `frontend/public/` bila kembali ke versi agency.

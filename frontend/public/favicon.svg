@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="BrandingPulse">
-  <rect width="64" height="64" rx="16" fill="#0158fe"/>
-  <path d="M14 34h9l4-10 7 18 5-12 4 4h7" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 0 1623 1623"><style>path{fill:#0d0d0e}@media (prefers-color-scheme:dark){path{fill:#fff}}</style><path fill-rule="evenodd" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z"/></svg>

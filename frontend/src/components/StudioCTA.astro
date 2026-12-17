@@ -1,0 +1,36 @@
+---
+import { ARW_UR } from '../lib/brand';
+const R = '<svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<section class="sx-cta" aria-labelledby="sx-cta-t">
+  <div class="sx-in">
+    <span class="sx-lbl">Start</span>
+    <h2 id="sx-cta-t">A brand worth<br /><span class="l2">remembering.</span></h2>
+    <div class="row">
+      <p>Tell us where you are headed. We bring the thinking, the craft and every file you need to get there.</p>
+      <div class="acts">
+        <a class="sx-btn sx-btn-ink sx-hov" href="/order?plan=professional">Start my brand for $562 <span class="sx-arw" style="--r:1" set:html={R + R} /></a>
+        <a class="sx-btn sx-btn-line sx-hov" href="/#pricing">See pricing <span class="sx-arw" set:html={ARW_UR + ARW_UR} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style is:global>
+.sx-cta { padding: clamp(80px, 10vw, 160px) 0; border-top: 1px solid var(--sx-line); }
+.sx-cta .sx-in { max-width: var(--sx-max); margin: 0 auto; padding: 0 var(--sx-pad); }
+.sx-lbl { font: 500 12px/1.2 var(--sx-text); letter-spacing: .08em; text-transform: uppercase; color: var(--sx-mute); }
+.sx-cta h2 { margin: 24px 0 0; font: 400 clamp(56px, 10vw, 168px)/.9 var(--sx-display) !important; letter-spacing: -.05em; color: var(--sx-ink); }
+.sx-cta h2 .l2 { display: inline-block; padding-left: 16.6%; }
+.sx-cta .row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: 48px; }
+.sx-cta p { margin: 0; max-width: 42ch; font-size: 17px; color: var(--sx-ink-2); }
+.sx-cta .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.sx-btn-line { box-shadow: inset 0 0 0 1px var(--sx-line); background: #fff; color: var(--sx-ink); }
+.sx-btn-line:hover { box-shadow: inset 0 0 0 1px var(--sx-ink); }
+.sx-arw[style*="--r"] svg + svg { transform: translateX(-110%); }
+.sx-hov:hover .sx-arw[style*="--r"] svg:first-child { transform: translateX(110%); }
+@media (max-width: 720px) {
+  .sx-cta h2 .l2 { padding-left: 0; }
+  .sx-cta .acts { display: grid; width: 100%; }
+  .sx-cta .acts .sx-btn { justify-content: center; }
+}
+</style>

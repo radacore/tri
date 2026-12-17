@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Navbar from '../../components/Navbar.astro';
-import Footer from '../../components/Footer.astro';
-import CTABanner from '../../components/CTABanner.astro';
+import Navbar from '../../components/StudioNav.astro';
+import Footer from '../../components/StudioFooter.astro';
+import StudioCTA from '../../components/StudioCTA.astro';
 import CaseStudyCard from '../../components/CaseStudyCard.astro';
 import { API, DEMO_CONTENT, FALLBACK_CASES, fetchList, type CaseStudy } from '../../lib/api';
 
@@ -146,7 +146,7 @@ const SHARE_BTNS = [
         )}
         <div class="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200" style="border-radius:20px">
           <p class="text-lg font-extrabold">Want a brand like {client}?</p>
-          <p class="mt-1 text-sm text-slate-500">First concepts in 48 hours, from $150.</p>
+          <p class="mt-1 text-sm text-slate-500">Packages from $256. Every file yours.</p>
           <a href="/#pricing" class="btn-active mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">View Pricing</a>
         </div>
       </aside>
@@ -245,7 +245,7 @@ const SHARE_BTNS = [
       },
     ],
   })} />
-  <CTABanner />
+  <StudioCTA />
   <Footer />
   <script>
     // Lightbox galeri: delegasi klik pada tombol [data-zoom].

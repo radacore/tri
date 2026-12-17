@@ -1,15 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
+import Navbar from '../components/StudioNav.astro';
+import Footer from '../components/StudioFooter.astro';
+import StudioCTA from '../components/StudioCTA.astro';
+const values = [
+  ['01', 'Research first', 'We study your market and competitors before we draw, so your mark stands apart instead of blending in.'],
+  ['02', 'Sketched by hand', 'Dozens of directions, drawn by a senior designer. Never a template, never a generator.'],
+  ['03', 'Built to last', 'Every mark is rebuilt on geometry, so it holds from a 16px favicon to a storefront.'],
+  ['04', 'Every file yours', 'Vector, print and source files, delivered with full ownership. One payment, no subscriptions.'],
+];
 ---
-<BaseLayout title="About Us | BrandingPulse Logo & Brand Identity Studio" description="Meet BrandingPulse: senior designers who craft custom logos and brand identities for startups by hand. No templates, no contests, and you own every file." breadcrumbs={[{ name: "About", path: "/about/" }]}>
+<BaseLayout title="About | BrandingPulse Logo & Brand Identity Studio" description="BrandingPulse is a logo and brand identity studio for young companies. Every mark begins with research, is sketched by hand by a senior designer, and is built to last." breadcrumbs={[{ name: "About", path: "/about/" }]}>
   <Navbar />
-  <main class="mx-auto max-w-3xl px-5 pt-32 pb-20">
-    <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary" data-site="pages.about_kicker">About</p>
-    <h1 class="mt-2 text-4xl font-extrabold tracking-tight" data-site="pages.about_title">Designers who ship as fast as you do</h1>
-    <p class="mt-4 text-slate-600 leading-relaxed">BrandingPulse is a senior-only design team obsessed with one thing: giving startups a brand they are proud of, in 48 hours, not 6 weeks. Since 2022 we have delivered 2,400+ identities across SaaS, F&B, fashion, and health.</p>
-    <p class="mt-4 text-slate-600 leading-relaxed">No templates, no contests, no junior outsourcing. Every concept is drawn from scratch, and you own every file we deliver.</p>
+  <main id="main-content" class="sx-page">
+    <section class="sx-in sx-hero">
+      <p class="sx-lbl" data-site="pages.about_kicker">About</p>
+      <h1 data-site="pages.about_title">A studio for brands built to last</h1>
+      <div class="sx-two">
+        <p class="lead" data-site="pages.about_p1">BrandingPulse is a logo and brand identity studio for young companies. Every mark begins with research, is sketched by hand by a senior designer, and is built to last.</p>
+        <p data-site="pages.about_p2">No templates, no contests, no junior outsourcing. Every concept is drawn from scratch, and you own every file we deliver.</p>
+      </div>
+    </section>
+    <section class="sx-in">
+      <ol class="sx-values">
+        {values.map(([n, t, d]) => <li><span class="n">{n}</span><h2>{t}</h2><p>{d}</p></li>)}
+      </ol>
+    </section>
+    <StudioCTA />
   </main>
   <Footer />
 </BaseLayout>
