@@ -1,22 +1,31 @@
 ---
-import { B_SVG, ARW_UR } from '../lib/brand';
-const links = [['Work', '/#work'], ['Services', '/#services'], ['Process', '/#process'], ['Pricing', '/#pricing'], ['FAQ', '/#faq']];
----
-<header class="sx-nav" id="sx-nav">
-  <div class="sx-in">
-    <a class="sx-brand" href="/" aria-label="BrandingPulse home" set:html={B_SVG} />
-    <nav aria-label="Primary"><ul>{links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
-    <div class="sx-nav-r">
-      <span class="sx-status"><span class="sx-dot"></span>Taking new projects</span>
-      <a class="sx-btn sx-btn-ink sx-hov" href="/order">Start a project <span class="sx-arw" set:html={ARW_UR + ARW_UR} /></a>
+// Glass pill nav with + menu, scrim and floating "Start a project".
+// Generated from redesign-v2/chrome-nav.html; edit the prototype, then re-run chrome_sync.py.
+const html = `<div class="bp-scrim" id="bp-scrim" aria-hidden="true"></div>
+<header class="bp-top" id="bp-top">
+  <div class="bp-pill" id="bp-pill">
+    <div class="bp-bar">
+      <a class="bp-logo" href="/" aria-label="BrandingPulse home"><svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z"/></svg></a>
+      <button class="bp-plus" id="bp-plus" type="button" aria-expanded="false" aria-controls="bp-menu" aria-label="Open menu"><i></i><i></i></button>
     </div>
+    <nav class="bp-menu" id="bp-menu" aria-label="Site">
+      <div class="bp-menu-in"><div class="bp-menu-body">
+        <p class="bp-k">Sections</p>
+        <ul class="bp-chips">
+          <li><a href="/#work">Work</a></li><li><a href="/#services">Services</a></li><li><a href="/#process">Process</a></li>
+          <li><a href="/#pricing">Pricing</a></li><li><a href="/#words">Reviews</a></li><li><a href="/#faq">FAQ</a></li>
+        </ul>
+        <p class="bp-k">Studio</p>
+        <ul class="bp-chips">
+          <li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/about">About</a></li>
+          <li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/">Home</a></li>
+        </ul>
+        <a class="bp-go" href="/order">Start a project <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="bp-meta"><span class="on">Taking new projects</span><span>hello@brandingpulse.co</span></div>
+      </div></div>
+    </nav>
   </div>
 </header>
-<script is:inline>
-(function () {
-  var n = document.getElementById('sx-nav');
-  if (!n) return;
-  var f = function () { n.classList.toggle('solid', scrollY > 8); };
-  f(); addEventListener('scroll', f, { passive: true });
-})();
-</script>
+<a class="bp-fab" id="bp-fab" href="/order" tabindex="-1" aria-hidden="true">Start a project <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>`;
+---
+<Fragment set:html={html} />

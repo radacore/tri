@@ -1,32 +1,24 @@
 ---
-import { B_SVG, ARW_U } from '../lib/brand';
----
-<footer class="sx-foot">
-  <div class="sx-in">
-    <div class="sx-f-top">
+// Light editorial footer.
+// Generated from redesign-v2/chrome-foot.html; edit the prototype, then re-run chrome_sync.py.
+const html = `<footer class="bp-foot">
+  <div class="bp-fw">
+    <div class="bp-f-top">
       <div class="about">
-        <a href="/" aria-label="BrandingPulse home" set:html={B_SVG} />
+        <a href="/" aria-label="BrandingPulse home"><svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z"/></svg></a>
         <p>Designing the pulse of ambitious brands. Logo and brand identity, drawn by hand.</p>
       </div>
-      <nav aria-label="Product"><h4>Product</h4><ul><li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/order">Order</a></li></ul></nav>
-      <nav aria-label="Company"><h4>Company</h4><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
-      <nav aria-label="Legal"><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></nav>
-      <div class="local">Studio time, Istanbul<b id="sx-clock">--:--</b></div>
+      <nav aria-label="Product"><p class="h">Product</p><ul><li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/order">Order</a></li></ul></nav>
+      <nav aria-label="Company"><p class="h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+      <nav aria-label="Legal"><p class="h">Legal</p><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></nav>
+      <div class="local">Studio time, Istanbul<b id="bp-clock">--:--</b></div>
     </div>
-    <div class="sx-f-mid">
-      <span>© {new Date().getFullYear()} BrandingPulse. Designed by hand. Never by AI.</span>
-      <a class="sx-hov" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top <span class="sx-arw u" set:html={ARW_U + ARW_U} /></a>
+    <div class="bp-f-mid">
+      <span>© <span id="bp-yr">2026</span> BrandingPulse. Designed by hand. Never by AI.</span>
+      <a href="#top" id="bp-back">Back to top <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
-    <div class="sx-f-wm" aria-hidden="true">BrandingPulse</div>
+    <div class="bp-f-wm" aria-hidden="true">BrandingPulse</div>
   </div>
-</footer>
-<script is:inline>
-(function () {
-  var c = document.getElementById('sx-clock');
-  if (!c) return;
-  var t = function () {
-    try { c.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()) + ' TRT'; } catch (e) {}
-  };
-  t(); setInterval(t, 30000);
-})();
-</script>
+</footer>`;
+---
+<Fragment set:html={html} />

@@ -60,6 +60,7 @@ const jsonLd = JSON.stringify({
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <script type="application/ld+json" is:inline set:html={jsonLd} />
+<link rel="stylesheet" href="/chrome.css?v=3" />
 <style is:global>
 /* ------------------------------------------------------------------
    BrandingPulse — redesign v2 (prototype)
@@ -115,22 +116,6 @@ img,svg{display:block}
 .in .ln>span,.ln.in>span{transform:none}
 
 /* ------------------------------------------------ NAV */
-.nav{position:fixed;inset:0 0 auto;z-index:50;transition:transform .5s var(--ease),background .3s,box-shadow .3s}
-.nav.solid{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));backdrop-filter:blur(7px) saturate(2.6) brightness(1.05);-webkit-backdrop-filter:blur(7px) saturate(2.6) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.28),0 .5px 0 rgba(13,13,14,.06)}
-.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
-.brand{display:inline-flex;align-items:center;gap:10px;font:500 17px/1 var(--display);letter-spacing:-.02em}
-.brand{color:var(--ink)}.brand svg{width:auto;height:28px;display:block}
-.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:14px}
-.nav ul a{color:var(--ink-2);transition:color .2s}.nav ul a:hover{color:var(--ink)}
-.nav-r{display:flex;justify-content:flex-end;align-items:center;gap:18px}
-.nav-r .btn{height:42px;padding:0 18px;font-size:14px}
-/* header items turn white one by one when dark content passes under them */
-.nav .brand,.nav .status{transition:color .3s}
-.nav .brand.on-dark,.nav .status.on-dark,.nav ul a.on-dark,.nav ul a.on-dark:hover{color:#fff}
-.nav .btn.on-dark{background:#fff;color:var(--ink)}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 rgba(79,88,184,.5);animation:ping 2.4s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(79,88,184,.45)}70%,100%{box-shadow:0 0 0 9px rgba(79,88,184,0)}}
 
 /* ------------------------------------------------ HERO */
 .hero{position:relative;padding-top:132px;overflow:hidden;isolation:isolate}
@@ -419,27 +404,9 @@ img,svg{display:block}
 .cta-row .ctas{grid-column:7/span 6;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .btn-xl{height:72px;padding:0 34px;font-size:17px}
 
-.foot{background:var(--ink);color:#fff;padding-top:72px;overflow:hidden}
-.foot a{color:rgba(255,255,255,.8)}.foot a:hover{color:#fff}
-.f-top{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;padding-bottom:64px}
-.f-top .about{grid-column:span 4}
-.f-top .about p{margin:16px 0 0;color:rgba(255,255,255,.6);max-width:32ch;font-size:15px}
-.f-top nav{grid-column:span 2}
-.f-top nav:first-of-type{grid-column:5/span 2}
-.f-top .local{grid-column:11/span 2}
-.f-top h4{margin:0 0 16px;font:500 12px/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
-.f-top ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
-.f-top .local{justify-self:end;text-align:right;font-size:15px}
-.f-top .local b{display:block;font:400 34px/1 var(--display);letter-spacing:-.03em;margin-top:6px;color:#fff}
-.f-mid{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:rgba(255,255,255,.55)}
-.f-mid .hov{display:inline-flex;align-items:center;gap:8px;color:#fff}
-.f-wm{font:400 clamp(64px,17vw,290px)/.78 var(--display);letter-spacing:-.07em;white-space:nowrap;margin:24px 0 0 -.04em;color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.15));-webkit-background-clip:text;background-clip:text;transform:translateY(12%)}
 
 /* ------------------------------------------------ RESPONSIVE */
 @media (max-width:1080px){
-  .nav nav{display:none}
-  .nav .wrap{grid-template-columns:1fr auto}
-  .status{display:none}
   .hero-meta>*{grid-column:span 6}.hero-meta>*:nth-child(n+3){display:none}
   .hero-foot .sub{grid-column:1/-1}.hero-foot .ctas{grid-column:1/span 7}.stats{grid-column:8/span 5}
   .sec-head .lbl{grid-column:1/-1}.sec-head h2{grid-column:1/span 10}.sec-head .aside{grid-column:11/span 2}
@@ -451,7 +418,6 @@ img,svg{display:block}
   .faq-side{grid-column:1/-1;position:relative;top:0}.acc{grid-column:1/-1;margin-top:28px}
   .tst-side{grid-column:1/-1;position:relative;top:0;display:flex;align-items:flex-end;justify-content:space-between}.tst-side p{display:none}.deck{grid-column:1/-1;margin-top:28px}
   .tc{top:calc(88px + var(--i)*14px);min-height:62vh;margin-bottom:18vh}
-  .f-top .about{grid-column:1/-1}.f-top nav,.f-top nav:first-of-type{grid-column:span 4}.f-top .local{grid-column:1/-1;justify-self:start;text-align:left}
 }
 @media (max-width:720px){
   .hero{padding-top:104px}
@@ -467,7 +433,6 @@ img,svg{display:block}
   .cta-row p,.cta-row .ctas{grid-column:1/-1;justify-content:flex-start}
   .btn-xl{height:60px;padding:0 26px}
   .acc .a p{padding-left:0;padding-right:0}
-  .f-top nav,.f-top nav:first-of-type{grid-column:span 6}
   .cursor{display:none}
 }
 @media (hover:none){.card{cursor:pointer}.cursor,.peek{display:none}}
@@ -481,7 +446,6 @@ p,dd,li,blockquote{text-wrap:pretty}
 .stats div{display:grid;grid-template-columns:minmax(92px,auto) 1fr;align-items:baseline;justify-content:initial}
 .stats dd{text-align:left}
 .acc button{align-items:baseline}.acc .x{align-self:center}
-.f-mid .hov{white-space:nowrap}
 @media (max-width:720px){
   .hero-foot{row-gap:22px}
   .hero-foot .ctas,.cta-row .ctas{display:grid;grid-template-columns:1fr;gap:10px}
@@ -492,7 +456,6 @@ p,dd,li,blockquote{text-wrap:pretty}
   .stats div:not(:last-child){padding-right:10px}
   .stats dt{font-size:20px;letter-spacing:-.02em}.stats dd{font-size:12.5px;line-height:1.35}
   .sec-head .aside{display:none}
-  .f-mid{flex-direction:column;align-items:flex-start;gap:14px}
 }
 
 </style>
@@ -510,20 +473,34 @@ p,dd,li,blockquote{text-wrap:pretty}
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
 </svg>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="BrandingPulse home">
-      <svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z" fill="currentColor"/></svg>
-    </a>
-    <nav aria-label="Primary"><ul>
-      <li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li>
-    </ul></nav>
-    <div class="nav-r">
-      <span class="status"><span class="dot"></span>Taking new projects</span>
-      <a class="btn btn-ink hov mag" href="/order">Start a project <span class="arw ur"><svg><use href="#i-ur"/></svg><svg><use href="#i-ur"/></svg></span></a>
+<!-- CHROME:NAV -->
+<div class="bp-scrim" id="bp-scrim" aria-hidden="true"></div>
+<header class="bp-top" id="bp-top">
+  <div class="bp-pill" id="bp-pill">
+    <div class="bp-bar">
+      <a class="bp-logo" href="/" aria-label="BrandingPulse home"><svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z"/></svg></a>
+      <button class="bp-plus" id="bp-plus" type="button" aria-expanded="false" aria-controls="bp-menu" aria-label="Open menu"><i></i><i></i></button>
     </div>
+    <nav class="bp-menu" id="bp-menu" aria-label="Site">
+      <div class="bp-menu-in"><div class="bp-menu-body">
+        <p class="bp-k">Sections</p>
+        <ul class="bp-chips">
+          <li><a href="/#work">Work</a></li><li><a href="/#services">Services</a></li><li><a href="/#process">Process</a></li>
+          <li><a href="/#pricing">Pricing</a></li><li><a href="/#words">Reviews</a></li><li><a href="/#faq">FAQ</a></li>
+        </ul>
+        <p class="bp-k">Studio</p>
+        <ul class="bp-chips">
+          <li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/about">About</a></li>
+          <li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/">Home</a></li>
+        </ul>
+        <a class="bp-go" href="/order">Start a project <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="bp-meta"><span class="on">Taking new projects</span><span>hello@brandingpulse.co</span></div>
+      </div></div>
+    </nav>
   </div>
 </header>
+<a class="bp-fab" id="bp-fab" href="/order" tabindex="-1" aria-hidden="true">Start a project <span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+<!-- /CHROME:NAV -->
 
 <main id="top">
 
@@ -695,27 +672,27 @@ p,dd,li,blockquote{text-wrap:pretty}
 </main>
 
 <!-- FOOTER -->
-<footer class="foot">
-  <div class="wrap">
-    <div class="f-top">
+<!-- CHROME:FOOT -->
+<footer class="bp-foot">
+  <div class="bp-fw">
+    <div class="bp-f-top">
       <div class="about">
-        <a class="brand" href="#top" style="color:#fff" aria-label="BrandingPulse home">
-          <svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z" fill="currentColor"/></svg>
-        </a>
+        <a href="/" aria-label="BrandingPulse home"><svg viewBox="0 0 1223 1623" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M294 0H957L1223 295V678H994L957 715V935L994 972H1223V1357L957 1623H294V1394L257 1357H0V295H257L294 258ZM331 295H957V641L920 678H294V332ZM294 972H920L957 1009V1357H331L294 1320Z"/></svg></a>
         <p>Designing the pulse of ambitious brands. Logo and brand identity, drawn by hand.</p>
       </div>
-      <nav aria-label="Product"><h4>Product</h4><ul><li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="#pricing">Pricing</a></li><li><a href="/order">Order</a></li></ul></nav>
-      <nav aria-label="Company"><h4>Company</h4><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
-      <nav aria-label="Legal"><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></nav>
-      <div class="local"><span style="color:rgba(255,255,255,.45)">Studio time, Istanbul</span><b class="num" id="clock">--:--</b></div>
+      <nav aria-label="Product"><p class="h">Product</p><ul><li><a href="/portfolio">Portfolio</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/order">Order</a></li></ul></nav>
+      <nav aria-label="Company"><p class="h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+      <nav aria-label="Legal"><p class="h">Legal</p><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></nav>
+      <div class="local">Studio time, Istanbul<b id="bp-clock">--:--</b></div>
     </div>
-    <div class="f-mid">
-      <span>© <span id="yr">2026</span> BrandingPulse. Designed by hand. Never by AI.</span>
-      <a class="hov" href="#top">Back to top <span class="arw u" style="--dx:0;--dy:-1"><svg><use href="#i-u"/></svg><svg><use href="#i-u"/></svg></span></a>
+    <div class="bp-f-mid">
+      <span>© <span id="bp-yr">2026</span> BrandingPulse. Designed by hand. Never by AI.</span>
+      <a href="#top" id="bp-back">Back to top <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
-    <div class="f-wm" aria-hidden="true">BrandingPulse</div>
+    <div class="bp-f-wm" aria-hidden="true">BrandingPulse</div>
   </div>
 </footer>
+<!-- /CHROME:FOOT -->
 
 <div class="cursor" id="cursor" aria-hidden="true">View case <span class="arw ur"><svg><use href="#i-ur"/></svg></span></div>
 <div class="peek" id="peek" aria-hidden="true"></div>
@@ -842,9 +819,9 @@ const PLANS = [
   { id: 'premium', name: 'Logo & Brand Identity', price: '$1,200', tag: 'A complete branding investment for the long term.', del: 'Delivered in 3 weeks', cta: 'Choose Brand Identity', inc: 'Everything in Visual Identity, plus', f: ['4 concept designs', 'Advanced branding research and analysis', 'Brand guidelines, 20+ pages', 'Brand pattern', 'Social media kit', '10–15 mockups', 'Priority support'] },
 ];
 const QUOTES = [
-  { q: 'We had a name and a deadline. Two days later we had a mark our investors asked about before they asked about the numbers.', who: 'Founder', co: 'Nexora', pid: 'nexora' },
+  { q: 'We had a name and a vision. Now we have a mark our investors asked about before they asked about the numbers.', who: 'Founder', co: 'Nexora', pid: 'nexora' },
   { q: 'They understood the feeling before we could explain it. The logo looks like it has been on our door for twenty years.', who: 'Co-owner', co: 'Morrow Coffee', pid: 'morrow' },
-  { q: 'No endless calls, no jargon. Just a brief, a few honest rounds, and a brand kit our whole team actually uses.', who: 'Operations lead', co: 'Rove Outdoor', pid: 'rove' },
+  { q: 'No jargon, no guesswork. Just a clear brief, a few honest rounds, and a brand kit our whole team actually uses.', who: 'Operations lead', co: 'Rove Outdoor', pid: 'rove' },
 ];
 const FAQS = [
   ['How long does a project take?', 'Logo takes 5 days, Logo & Visual Identity 12 days, and Logo & Brand Identity 3 weeks. Timelines start once your brief is complete, and we keep you posted at every step.'],
@@ -905,52 +882,6 @@ $('#acc').innerHTML = FAQS.map(([q, a], i) => `<li><button type="button" aria-ex
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
 $$('.rv, .sec-head, .cta').forEach((el) => io.observe(el));
 requestAnimationFrame(() => $('#hero').classList.add('in'));
-
-/* ---------------------------------------------------------------- NAV */
-let lastY = 0;
-const nav = $('#nav');
-addEventListener('scroll', () => {
-  const y = scrollY;
-  nav.classList.toggle('solid', y > 20);
-  lastY = y;
-}, { passive: true });
-
-/* Contrast: sample what sits under each header item and flip it white on dark. */
-const navItems = [...nav.querySelectorAll('.brand, nav ul a, .status, .nav-r .btn')];
-const DARK_SEL = '.plan.pop';
-const lum = (c) => {
-  const m = c.match(/[\d.]+/g); if (!m) return null;
-  const [r, g, b, al = 1] = m.map(Number); if (al < .5) return null;
-  const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
-  return .2126 * f(r) + .7152 * f(g) + .0722 * f(b);
-};
-const isDarkAt = (x, y) => {
-  for (const el of document.elementsFromPoint(x, y)) {
-    if (nav.contains(el)) continue;
-    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
-      if (n.matches(DARK_SEL)) return true;
-      const L = lum(getComputedStyle(n).backgroundColor);
-      if (L !== null) return L < .22;
-    }
-    return false;
-  }
-  return false;
-};
-let navTick = 0;
-const paintNav = () => {
-  navTick = 0;
-  const y = nav.getBoundingClientRect().height / 2;
-  for (const it of navItems) {
-    const r = it.getBoundingClientRect();
-    if (!r.width) continue;
-    it.classList.toggle('on-dark', isDarkAt(r.left + r.width / 2, y));
-  }
-};
-const queueNav = () => { if (!navTick) navTick = requestAnimationFrame(paintNav); };
-addEventListener('scroll', queueNav, { passive: true });
-addEventListener('resize', queueNav);
-addEventListener('load', queueNav);
-setInterval(queueNav, 600); // the hero reel and toggles move content without scrolling
 
 /* ---------------------------------------------------------------- HERO REEL
    A slow gallery wall of recent identities. Plates near the cursor lift
@@ -1103,13 +1034,8 @@ $$('#acc > li').forEach((li) => $('button', li).addEventListener('click', (e) =>
   e.currentTarget.setAttribute('aria-expanded', String(open));
 }));
 
-/* ---------------------------------------------------------------- FOOTER: studio clock */
-const clk = $('#clock');
-const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
-const tickClock = () => (clk.textContent = fmt.format(new Date()) + ' TRT');
-tickClock(); setInterval(tickClock, 15000);
-$('#yr').textContent = new Date().getFullYear();
 })();
 </script>
+<script is:inline src="/chrome.js?v=3" defer></script>
 </body>
 </html>
