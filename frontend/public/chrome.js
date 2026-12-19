@@ -53,14 +53,21 @@
   }
   function queue() { if (!tick) tick = requestAnimationFrame(paint); }
 
-  /* ---------- floating "Start a project" ---------- */
+  /* ---------- floating "Start a project": appears on scroll-up only ---------- */
   var onOrder = /^\/order\/?$/.test(location.pathname);
   var hideEls = Array.prototype.slice.call(document.querySelectorAll('#pricing, #cta, .sx-cta, .bp-foot'));
   var seen = new Set();
+  /* shown only while the visitor scrolls back up; reading downward hides it */
+  var lastY = scrollY, goingUp = false;
+  function trackDir() {
+    var y = scrollY, d = y - lastY;
+    if (Math.abs(d) < 6) return;          // ignore tiny jitter
+    goingUp = d < 0; lastY = y;
+  }
   function syncFab() {
     if (!fab) return;
     var past = scrollY > innerHeight * .8;
-    var show = !onOrder && past && seen.size === 0 && !(pill && pill.classList.contains('open'));
+    var show = !onOrder && past && goingUp && seen.size === 0 && !(pill && pill.classList.contains('open'));
     fab.classList.toggle('on', show);
     fab.setAttribute('tabindex', show ? '0' : '-1');
     fab.setAttribute('aria-hidden', String(!show));
@@ -73,7 +80,7 @@
     hideEls.forEach(function (el) { io.observe(el); });
   }
 
-  addEventListener('scroll', function () { queue(); syncFab(); }, { passive: true });
+  addEventListener('scroll', function () { trackDir(); queue(); syncFab(); }, { passive: true });
   addEventListener('resize', queue);
   addEventListener('load', queue);
   setInterval(queue, 700);
